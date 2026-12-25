@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Greek harvest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A 16-day Koine Greek revision app: words, grammar, sentences and speaking, 30 minutes a day.">
+<meta name="theme-color" content="#1d6fa5">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Gentium+Plus:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#1d6fa5,#0e2a44);--sky2:light-dark(#8fc9e8,#28527a);--bg:light-dark(#ffffff,#0f1a24);--card:light-dark(#eef6fb,#1a2936);--ink:light-dark(#14293a,#eaf2f8);--dim:light-dark(#486072,#a5b9c8);--line:light-dark(#cfe0eb,#2e4255);--soil:light-dark(#6b4423,#3d2817);--wheat:#e9b32e;--red:light-dark(#c8371f,#e9634a);--good:light-dark(#24733c,#6fce8b);--goodbg:light-dark(#dff3e3,#17372a);--badbg:light-dark(#fbe3dd,#452219)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.g{font-family:"Gentium Plus","Noto Serif","Times New Roman",serif;font-weight:400;font-size:1.1em}
+.g .g{font-size:1em}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800}
+p{margin:.5em 0}
+button,select{font:inherit;color:inherit}
+button{border:0;border-radius:14px;min-height:48px;padding:10px 16px;background:var(--card);cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.go{background:var(--red);color:light-dark(#fff,#1b0905);font-weight:700;width:100%;font-size:19px}
+.wrap{max-width:680px;margin:auto;padding:18px 16px 110px}
+a{color:light-dark(#165d8c,#8fd0f5);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(var(--sky),var(--sky2));color:#fff;padding:max(14px,env(safe-area-inset-top)) 0 0}
+.top{max-width:680px;margin:auto;padding:0 16px;display:flex;align-items:center;gap:10px}
+.top h1{flex:1;font-size:32px}
+.top button{background:rgba(0,0,0,.24);color:#fff;font-size:15px;min-height:44px;padding:6px 12px}
+#field{display:block;width:100%;max-width:680px;margin:auto;height:auto}
+#field g{cursor:pointer}
+.soil{background:var(--soil);height:14px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+nav button{flex:1;padding:8px 2px;max-width:160px;background:none;font-weight:700;color:var(--dim);border-radius:12px}
+nav button[aria-current=page]{background:var(--card);color:var(--ink)}
+.day{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.day div{flex:1;text-align:center}.day h2{font-size:25px}
+.day span,.dim{color:var(--dim);font-size:15px}
+.day button{width:48px;padding:0;font-size:22px}.day button:disabled{opacity:.35}
+.step{display:flex;width:100%;align-items:center;gap:14px;text-align:left;margin:8px 0;padding:12px 14px}
+.step b{display:block;font-size:18px}.step i{font-style:normal;margin-left:auto;color:var(--dim);white-space:nowrap;font-size:15px}
+.tick{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center}
+.done .tick{background:var(--wheat);border-color:var(--wheat);color:#2b1c00}
+.go+.steps{margin-top:14px}
+</style>
+<header><div class="top"><h1>Greek harvest</h1><button id="inst" hidden>Install</button></div>
+<svg id="field" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax meet" role="group" aria-label="One stalk of wheat for each day"></svg></header>
+<div class="soil"></div>
+
+<style>
+.tb{width:100%;border-collapse:collapse;margin:8px 0 18px}
+.tb th{font-size:14px;color:var(--dim);text-align:left;font-weight:700}
+.tb th,.tb td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tb td.g{font-size:19px}
+.scroll{overflow-x:auto}
+.rule li{margin:6px 0}.rule{padding-left:20px}
+.pick{display:grid;gap:8px;margin-top:12px}
+.pick button{text-align:left}
+.pick button b{display:block}
+select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 12px;font-size:17px}
+.wl{list-style:none;margin:12px 0;padding:0}.wl li{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;align-items:baseline}
+.wl .g{flex:1.1;font-size:20px}.wl span:last-child{flex:1}
+.gl{list-style:none;margin:6px 0 0;padding:0}.gl li{border-bottom:1px solid var(--line);padding:10px 0}
+.grp{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.grp .g{font-size:20px}.grp i{font-style:normal;color:var(--dim)}.grp b{color:var(--red)}
+h3{font-size:19px;margin-top:20px}
+</style>
+<main class="wrap" id="main"></main>
+<nav id="nav"><button data-v="today">Today</button><button data-v="grammar">Grammar</button><button data-v="play">Practise</button><button data-v="words">Words</button></nav>
+
+<style>
+#ses{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 12px 8px;max-width:680px;width:100%;margin:auto}
+.bar div{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--wheat);width:0;transition:width .25s}
+#stage{flex:1;overflow-y:auto}
+#stage>div{max-width:680px;min-height:100%;margin:auto;padding:8px 16px 20px;display:flex;flex-direction:column}
+#foot{max-width:680px;width:100%;margin:auto;padding:10px 16px max(14px,env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.ask{color:var(--dim);font-weight:700;margin:4px 0 8px}
+.big{font-size:clamp(30px,9vw,44px);line-height:1.2;overflow-wrap:break-word}
+.mid{font-size:24px;line-height:1.35}
+.flash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--card);border-radius:22px;padding:24px;width:100%;gap:14px}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opts button{font-size:22px;text-align:left}
+.ok{background:var(--goodbg)!important;box-shadow:inset 0 0 0 2px var(--good)}
+.no{background:var(--badbg)!important;box-shadow:inset 0 0 0 2px var(--red)}
+.line{min-height:128px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:10px 0;margin:10px 0 18px}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}
+.line button,.tiles button{font-size:21px;padding:8px 14px}
+.tiles button[disabled]{opacity:.25}
+.msg{border-radius:14px;padding:12px 14px;margin-top:16px}
+.msg p{margin:.25em 0}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pairs button{min-height:62px;font-size:18px;padding:8px}
+.pairs .sel{box-shadow:inset 0 0 0 3px var(--wheat)}.pairs .gone{visibility:hidden}
+</style>
+<div id="ses" hidden role="dialog" aria-modal="true" aria-label="Practice"><div class="bar"><button id="x">Close</button><div><i id="pb"></i></div></div><div id="stage"><div id="st"></div></div><div id="foot"></div></div>
+
+<script>
+// Each day: t title, k short label, ch chapters for new words, read/gram = where to look in Biblos,
+// rule = grammar in brief, tb = tables to show and drill, b = sentences to build, s = questions to speak, r = retelling.
+// Sentence format: "English = piece|piece # wrong piece|wrong piece". A line starting with @ gives a Greek sentence to change.
+const DAYS=[
+{t:"Cases and the present tense",k:"Cases",ch:[1,2],read:"Chapters 1 and 2 (skim)",u:"Unit 1",gram:"Ch 2 Part B §1 · Ch 3 Part B §1 and §5",
+rule:["The ending tells you who does what. ὁ γεωργός acts, τὸν γεωργόν is acted on, τοῦ γεωργοῦ owns, τῷ γεωργῷ receives.","A neuter plural subject takes a singular verb: τὰ τέκνα ἐσθίει.","Motion: εἰς and πρός + accusative. Source: ἐκ and ἀπό + genitive. Place: ἐν + dative."],
+tb:["nouns","nounsPl","present"],
+b:["The farmer sees the small house. = ὁ γεωργὸς|βλέπει|τὸν μικρὸν οἶκον # τῷ μικρῷ οἴκῳ|βλέπουσιν",
+"The farmer walks toward the field. = ὁ γεωργὸς|περιπατεῖ|πρὸς τὸν ἀγρόν # ἐκ τοῦ ἀγροῦ|περιπατῶ",
+"He carries the stone out of the field. = φέρει|τὸν λίθον|ἐκ τοῦ ἀγροῦ # ἐν τῷ ἀγρῷ|ὁ λίθος",
+"The sheep are in the farmer's garden. = τὰ πρόβατά ἐστιν|ἐν τῷ κήπῳ|τοῦ γεωργοῦ # τὸν γεωργόν|εἰς τὸν κῆπον",
+"The children eat the bread. = τὰ τέκνα|ἐσθίει|τὸν ἄρτον # ὁ ἄρτος|ἐσθίω",
+"We want to guard the animals. = θέλομεν|φυλάσσειν|τὰ ζῷα # φυλάσσομεν|θέλουσιν",
+"You love the good God. = φιλεῖς|τὸν ἀγαθὸν θεόν # φιλεῖ|ὁ ἀγαθὸς θεός",
+"The wolves run into the river. = οἱ λύκοι|τρέχουσιν|εἰς τὸν ποταμόν # ἐν τῷ ποταμῷ|τρέχει",
+"@Say the opposite: ὁ οἶκος μικρός ἐστιν. = ὁ οἶκος|μέγας|ἐστίν # μεγάλη|μέγαν"],
+s:[["πῶς ἔχεις σήμερον;","How are you today?","καλῶς ἔχω. / μετρίως ἔχω. / κακῶς ἔχω."],["πόθεν εἶ σύ;","Where are you from?","ἐκ τῆς Ἰνδίας εἰμί."],["τί ποιεῖ ὁ γεωργὸς ἐν τῷ ἀγρῷ;","What does the farmer do in the field?","ὁ γεωργὸς σκάπτει τὸν ἀγρὸν καὶ αἴρει τοὺς λίθους."]],
+r:["ὁ γεωργός · ὁ ἀγρός · ὁ λύκος · τὸ ἀρνίον · ἡ ῥάβδος","ὁ γεωργὸς ἔχει μικρὸν ἀγρόν. ὁ λύκος ἔρχεται καὶ θέλει ἁρπάζειν τὸ ἀρνίον. ὁ δὲ γεωργὸς λαμβάνει τὴν ῥάβδον καὶ σῴζει τὸ ἀρνίον."]},
+
+{t:"Contract verbs",k:"Contracts",ch:[3],read:"Chapter 3",u:"Unit 1",gram:"Ch 3 Part B §5 · Ch 4 Part A §3",
+rule:["When a stem ends in ε, α or ο, it melts into the ending and leaves a circumflex.","ε + ο = ου (φιλοῦμεν). α + ε = α (ἀγαπᾶτε). α + ο = ω (ἀγαπῶμεν). ο + ε = ου (φανεροῦτε).","ἀκολουθῶ and βοηθῶ take the dative: βοηθῶ τῷ φίλῳ."],
+tb:["contracts"],
+b:["Jacob loves his brother. = ὁ Ἰάκωβος|ἀγαπᾷ|τὸν ἀδελφὸν αὐτοῦ # ἀγαπᾶτε|τῷ ἀδελφῷ αὐτοῦ",
+"We follow Jesus. = ἀκολουθοῦμεν|τῷ Ἰησοῦ # ἀκολουθοῦσιν|τὸν Ἰησοῦν",
+"They are looking for the lamp in the house. = ζητοῦσιν|τὸν λύχνον|ἐν τῇ οἰκίᾳ # ζητεῖ|εἰς τὴν οἰκίαν",
+"You all help the farmer. = βοηθεῖτε|τῷ γεωργῷ # βοηθεῖς|τὸν γεωργόν",
+"I am thirsty and I want to drink. = διψῶ|καὶ βούλομαι|πίνειν # πίνω|καὶ βούλεται",
+"God reveals the truth. = ὁ θεὸς|φανεροῖ|τὴν ἀλήθειαν # φανεροῖς|ἡ ἀλήθεια",
+"The farmers toil in the heat. = οἱ γεωργοὶ|κοπιῶσιν|ἐν τῷ καύματι # κοπιᾷ|τοῦ καύματος",
+"Why do you worry about the food? = διὰ τί|μεριμνᾷς|περὶ τοῦ βρώματος; # μεριμνᾷ|τῷ βρώματι;",
+"@Say it another way: ὁ γεωργὸς κράζει. = ὁ γεωργὸς|βοᾷ # βοῶ|βοῶσιν"],
+s:[["τί ζητεῖς;","What are you looking for?","ζητῶ τὸ βιβλίον μου."],["τίνα ἀγαπᾷς;","Whom do you love?","ἀγαπῶ τὸν θεὸν καὶ τὸν υἱόν μου."],["διὰ τί κοπιᾷ ὁ γεωργός;","Why is the farmer tired?","κοπιᾷ ὅτι σκάπτει ὅλην τὴν ἡμέραν."]],
+r:["ἡ ὀψία · ἡ σελήνη · ὁ λύχνος · ἡ κλίνη · ὁ ὕπνος","ὀψία ἐστίν, καὶ ἡ σελήνη ἀνατέλλει. ὁ γεωργὸς κοπιᾷ καὶ ζητεῖ τὸν λύχνον. εἶτα καθεύδει ἐν τῇ κλίνῃ, καὶ φόβος ἐστὶν ἐν τῷ ὕπνῳ."]},
+
+{t:"Verbs in -ομαι, infinitives and δεῖ",k:"-ομαι, δεῖ",ch:[4,0],read:"Chapter 4",u:"Unit 2",gram:"Ch 4 Part A §1–2 · Part B §15",
+rule:["ἔρχομαι, βούλομαι and πορεύομαι look middle but mean something active.","After θέλω, βούλομαι, δύναμαι, μέλλω and δεῖ, use the infinitive: -ειν, or -εσθαι for -ομαι verbs.","With δεῖ, the person goes in the accusative: δεῖ με ἐσθίειν, I must eat."],
+tb:["middle","infinitives"],
+b:["I want to go to the village. = βούλομαι|πορεύεσθαι|πρὸς τὴν κώμην # πορεύομαι|ἐν τῇ κώμῃ",
+"The friend greets the farmer. = ὁ φίλος|ἀσπάζεται|τὸν γεωργόν # ἀσπάζονται|τοῦ γεωργοῦ",
+"We are able to draw the water. = δυνάμεθα|ἀντλεῖν|τὸ ὕδωρ # ἀντλοῦμεν|δύνανται",
+"I must teach today. = δεῖ|με|διδάσκειν|σήμερον # διδάσκω|μοι",
+"A person must repent. = δεῖ|τὸν ἄνθρωπον|μετανοεῖν # ὁ ἄνθρωπος|μετανοεῖ",
+"We must eat every day. = δεῖ|ἡμᾶς|ἐσθίειν|καθ᾽ ἡμέραν # ἡμεῖς|ἐσθίομεν",
+"They discuss food and drink. = διαλέγονται|περὶ τοῦ βρώματος|καὶ τοῦ πόματος # διαλέγεται|τὸ βρῶμα",
+"You answer the woman. = ἀποκρίνῃ|τῇ γυναικί # ἀποκρίνεται|τὴν γυναῖκα",
+"@Say it another way: θέλω ἐσθίειν τὸν ἄρτον. = βούλομαι|ἐσθίειν|τὸν ἄρτον # βούλεται|ἐσθίω"],
+s:[["τί δεῖ σε ποιεῖν καθ᾽ ἡμέραν;","What must you do every day?","δεῖ με ἐσθίειν καὶ πιστεύειν τῷ θεῷ καθ᾽ ἡμέραν."],["τί βούλῃ ποιεῖν σήμερον;","What do you want to do today?","βούλομαι μανθάνειν ἑλληνιστί."],["ποῖ πορεύῃ;","Where are you going?","πορεύομαι πρὸς τὴν ἐκκλησίαν."]],
+r:["πρωΐ · ὁ φίλος · ἡ ὁδός · ἡ πηγή · τὸ καῦμα","πρωΐ ἔρχεται ὁ φίλος καὶ ἀσπάζεται τὸν Ἰάκωβον. πορεύονται πρὸς τὸν ἀγρὸν καὶ ἐργάζονται ἐν τῷ καύματι. μετὰ τοῦτο βούλονται πίνειν ὕδωρ."]},
+
+{t:"The passive",k:"Passive",ch:[6],read:"Chapter 6, Part A",u:"Unit 2",gram:"Ch 6 Part A §1–2",
+rule:["Turn the object into the subject, use the -ομαι endings, and put the doer after ὑπό + genitive.","ὁ γεωργὸς ἐσθίει τὸν ἄρτον becomes ὁ ἄρτος ἐσθίεται ὑπὸ τοῦ γεωργοῦ."],
+tb:["passive"],
+b:["@Make it passive: ὁ ἥλιος καυματίζει τὸν ἄνθρωπον. = ὁ ἄνθρωπος|καυματίζεται|ὑπὸ τοῦ ἡλίου # καυματίζει|τὸν ἄνθρωπον",
+"@Make it passive: ὁ γεωργὸς ἐσθίει τὸν ἄρτον. = ὁ ἄρτος|ἐσθίεται|ὑπὸ τοῦ γεωργοῦ # ἐσθίονται|ὁ γεωργός",
+"@Make it passive: ὁ ποιμὴν φυλάσσει τὰ πρόβατα. = τὰ πρόβατα|φυλάσσεται|ὑπὸ τοῦ ποιμένος # φυλάσσει|ὁ ποιμήν",
+"@Make it passive: οἱ γεωργοὶ αἴρουσιν τοὺς λίθους. = οἱ λίθοι|αἴρονται|ὑπὸ τῶν γεωργῶν # αἴρεται|τοὺς λίθους",
+"@Make it active: ὁ Μιχαὴλ διδάσκεται ὑπὸ τοῦ Μάρκου. = ὁ Μᾶρκος|διδάσκει|τὸν Μιχαήλ # διδάσκεται|ὑπὸ τοῦ Μιχαήλ",
+"The Spirit is sent by the Father. = τὸ πνεῦμα|πέμπεται|ὑπὸ τοῦ πατρός # πέμπει|τὸν πατέρα",
+"Jesus is baptised by John in the river. = ὁ Ἰησοῦς|βαπτίζεται|ὑπὸ τοῦ Ἰωάννου|ἐν τῷ ποταμῷ # βαπτίζει|τὸν Ἰωάννην",
+"We are known by God. = γινωσκόμεθα|ὑπὸ τοῦ θεοῦ # γινώσκομεν|τὸν θεόν",
+"@Say the opposite: τὰ πρόβατα εἰσέρχεται εἰς τὴν αὐλήν. = τὰ πρόβατα|ἐξέρχεται|ἐκ τῆς αὐλῆς # ἐν τῇ αὐλῇ|ἐξέρχομαι"],
+s:[["ὑπὸ τίνος φυλάσσεται τὰ πρόβατα;","By whom are the sheep guarded?","τὰ πρόβατα φυλάσσεται ὑπὸ τοῦ ποιμένος."],["ὑπὸ τίνος διδάσκῃ;","By whom are you taught?","διδάσκομαι ὑπὸ τοῦ Μάρκου."],["ὑπὸ τίνος πέμπεται τὸ πνεῦμα;","By whom is the Spirit sent?","πέμπεται ὑπὸ τοῦ πατρός."]],
+r:["ὁ ποιμήν · τὰ πρόβατα · ὁ λύκος · ὁ μισθωτός · ἡ ψυχή","ὁ λύκος ἔρχεται, καὶ ὁ μισθωτὸς φεύγει. ὁ δὲ ποιμὴν ὁ καλὸς οὐ φεύγει. τὰ πρόβατα σῴζεται ὑπὸ τοῦ ποιμένος, ὅτι αὐτὸς τίθησιν τὴν ψυχὴν αὐτοῦ."]},
+
+{t:"Subjunctive and commands",k:"ἵνα, ἐάν",ch:[5],read:"Chapter 5, Part A",u:"Unit 2",gram:"Ch 5 Part A §1–4 · Ch 2 Part B §6",
+rule:["The subjunctive stretches the vowel: βλέπομεν, we see; ἵνα βλέπωμεν, so that we may see.","It follows ἵνα (so that), ἐάν (if) and ὅταν (whenever). On its own, the \"we\" form means \"let us\".","Commands: λέγε, λέγετε (you), λεγέτω (let him). Say μή, not οὐ, with commands."],
+tb:["subj","commands"],
+b:["She comes in order to draw water. = ἔρχεται|ἵνα ἀντλῇ|ὕδωρ # ἵνα ἀντλεῖ|ἔρχηται",
+"If we love one another, God remains in us. = ἐὰν ἀγαπῶμεν|ἀλλήλους|ὁ θεὸς|ἐν ἡμῖν μένει # ἀλλήλοις|ἐν ἡμῖν μένῃ",
+"Whenever the sun rises, the farmer goes out. = ὅταν|ὁ ἥλιος|ἀνατέλλῃ|ὁ γεωργὸς|ἐκβαίνει # ἀνατέλλει|ἐκβαίνῃ",
+"Let us eat the bread! = ἐσθίωμεν|τὸν ἄρτον # ἐσθίομεν|τῷ ἄρτῳ",
+"Let us go toward the sea! = πορευώμεθα|πρὸς τὴν θάλασσαν # πορευόμεθα|ἐν τῇ θαλάσσῃ",
+"Mark speaks slowly so that we may learn. = ὁ Μᾶρκος|λαλεῖ|βραδέως|ἵνα ἡμεῖς|μανθάνωμεν # μανθάνομεν|ἵνα ἡμᾶς",
+"Let the student hear the voice! = ὁ μαθητὴς|ἀκουέτω|τῆς φωνῆς # ἀκούει|τῇ φωνῇ",
+"Do not worry, child! = μὴ|μερίμνα|ὦ τέκνον # οὐ|μεριμνᾷς",
+"@Say the opposite: ὁ Μᾶρκος λαλεῖ ταχέως. = ὁ Μᾶρκος|λαλεῖ|βραδέως # ταχέως|λαλοῦσιν"],
+s:[["διὰ τί μανθάνεις ἑλληνιστί;","Why are you learning Greek?","μανθάνω ἵνα ἀναγινώσκω τὴν γραφήν."],["τί ποιεῖς ὅταν διψᾷς;","What do you do whenever you are thirsty?","ὅταν διψῶ, πίνω ὕδωρ."],["τί ποιῶμεν νῦν;","What shall we do now?","ἐσθίωμεν καὶ πίνωμεν!"]],
+r:["ἡ Σαλώμη · ἡ πηγή · τὸ ὕδωρ · ὁ Ἰησοῦς · ἡ ζωή","ἡ Σαλώμη ἔρχεται πρὸς τὴν πηγὴν ἵνα ἀντλῇ ὕδωρ. ὁ Ἰάκωβος διψᾷ, καὶ αὐτὴ δίδωσιν αὐτῷ πίνειν. ὁ δὲ Ἰάκωβος λαλεῖ περὶ τοῦ Ἰησοῦ ἵνα αὐτὴ γινώσκῃ αὐτόν."]},
+
+{t:"Active participles",k:"ὁ λέγων",ch:[7],read:"Chapter 7, Part A",u:"Unit 3",gram:"Ch 7 Part A §1–4",
+rule:["A participle is a verb wearing an adjective's endings: -ων, -ουσα, -ον.","With the article it means \"the one who\": ὁ πιστεύων, the one who believes.","Without the article it means while, by or because: Μᾶρκος γράφων διδάσκει, Mark teaches by writing."],
+tb:["ptcAct"],
+b:["I see the man who is speaking. = βλέπω|τὸν λέγοντα # τοῦ λέγοντος|τῷ λέγοντι",
+"I hear the man who is speaking. = ἀκούω|τοῦ λέγοντος # τῷ λέγοντι|ὁ λέγων",
+"I trust the woman who is speaking. = πιστεύω|τῇ λεγούσῃ # τῆς λεγούσης|τὴν λέγουσαν",
+"The farmer who is digging sees the donkey that is braying. = ὁ γεωργὸς|ὁ σκάπτων|βλέπει|τὸν ὄνον|τὸν κράζοντα # τοῦ κράζοντος|ὁ σκάπτει",
+"The one who believes in Jesus receives the Spirit. = ὁ πιστεύων|τῷ Ἰησοῦ|λαμβάνει|τὸ πνεῦμα # τὸν πιστεύοντα|τὸν Ἰησοῦν",
+"The sun shining in the sky burns the earth. = ὁ ἥλιος|ὁ λάμπων|ἐν τῷ οὐρανῷ|καυματίζει|τὴν γῆν # τὸν λάμποντα|ὁ λάμπει",
+"The woman who is running calls the child. = ἡ γυνὴ|ἡ τρέχουσα|καλεῖ|τὸ τέκνον # ὁ τρέχων|τῆς τρεχούσης",
+"Mark teaches by writing and speaking. = ὁ Μᾶρκος|γράφων|καὶ λαλῶν|διδάσκει # ὁ γράφων|καὶ λαλοῦντα",
+"@Say it another way: ὁ ἄνθρωπος ὃς πιστεύει λαμβάνει τὸ πνεῦμα. = ὁ πιστεύων|λαμβάνει|τὸ πνεῦμα # τὸν πιστεύοντα|πιστεύει"],
+s:[["τίς ἐστιν ὁ διδάσκων;","Who is the one teaching?","ὁ διδάσκων ἐστὶν ὁ Μᾶρκος."],["τίνος ἀκούεις;","Whom do you hear?","ἀκούω τοῦ διδάσκοντος."],["τίνι πιστεύεις;","Whom do you trust?","πιστεύω τῷ Ἰησοῦ τῷ σῴζοντι."]],
+r:["ὁ ξένος · ἡ πηγή · ὁ παράκλητος · ἡ καρδία","ὁ Ἰάκωβος καὶ ἡ Σαλώμη βλέπουσιν τὸν ξένον τὸν περιπατοῦντα ἐν τῇ ὁδῷ. ὁ διψῶν λαμβάνει ὕδωρ. ὁ δὲ πιστεύων λαμβάνει τὸν παράκλητον."]},
+
+{t:"Participles: plural and contract",k:"οἱ λέγοντες",ch:[7],read:"Chapter 7, Part B",u:"Unit 3",gram:"Ch 7 Part B §6–7",
+rule:["Plural: οἱ λέγοντες, τοὺς λέγοντας, τῶν λεγόντων, τοῖς λέγουσιν.","Contract verbs contract here too: φιλῶν, φιλοῦσα; ἀγαπῶν, ἀγαπῶσα.","Say no with μή: ὁ μὴ πιστεύων, the one who does not believe."],
+tb:["ptcPl","ptcCon"],
+b:["I see the people who are reading. = βλέπω|τοὺς ἀναγινώσκοντας # τῶν ἀναγινωσκόντων|τοῖς ἀναγινώσκουσιν",
+"I hear the people who are walking. = ἀκούω|τῶν περιπατούντων # τοῖς περιπατοῦσιν|οἱ περιπατοῦντες",
+"God gives life to those who believe. = ὁ θεὸς|δίδωσιν|τὴν ζωὴν|τοῖς πιστεύουσιν # τοὺς πιστεύοντας|τῶν πιστευόντων",
+"The women who are sitting drink water. = αἱ γυναῖκες|αἱ καθίζουσαι|πίνουσιν|ὕδωρ # οἱ καθίζοντες|τὰς καθιζούσας",
+"The one who loves his brother remains in the light. = ὁ ἀγαπῶν|τὸν ἀδελφὸν αὐτοῦ|μένει|ἐν τῷ φωτί # ὁ ἀγαπᾷ|τὸν ἀγαπῶντα",
+"The one who does not believe does not hear the voice. = ὁ μὴ πιστεύων|οὐκ ἀκούει|τῆς φωνῆς # ὁ οὐ πιστεύων|τῇ φωνῇ",
+"Digging the field, the farmers grow weary. = οἱ γεωργοὶ|σκάπτοντες|τὸν ἀγρὸν|κοπιῶσιν # σκάπτοντας|κοπιᾷ",
+"I speak with the one who seeks the truth. = λαλῶ|μετὰ τοῦ ζητοῦντος|τὴν ἀλήθειαν # μετὰ τὸν ζητοῦντα|τῆς ἀληθείας",
+"@Say it another way: βλέπω τοὺς ἀνθρώπους οἳ μανθάνουσιν. = βλέπω|τοὺς μανθάνοντας # οἱ μανθάνοντες|τῶν μανθανόντων"],
+s:[["τί δίδωσιν ὁ θεὸς τοῖς πιστεύουσιν;","What does God give to those who believe?","δίδωσιν αὐτοῖς τὸ πνεῦμα τὸ ἅγιον."],["τί ποιεῖ τὸ πνεῦμα ἐν τῇ καρδίᾳ τοῦ πιστεύοντος;","What does the Spirit do in the believer's heart?","τὸ πνεῦμα διδάσκει καὶ βοηθεῖ τῷ πιστεύοντι."],["τίνας βλέπεις;","Whom do you see?","βλέπω τοὺς μαθητὰς τοὺς μανθάνοντας."]],
+r:["οἱ τρεῖς · τὸ δένδρον · ὁ ξένος · ἡ δωρεά","οἱ τρεῖς καθίζουσιν ὑπὸ τῷ δένδρῳ διαλεγόμενοι περὶ τοῦ πνεύματος. ὁ θεὸς δίδωσιν τὸ πνεῦμα τοῖς αἰτοῦσιν. ὁ ξένος ἀκούων χαίρει."]},
+
+{t:"Middle participles and καίπερ",k:"ὁ ἐρχόμενος",ch:[8],read:"Chapter 8, Part A",u:"Unit 3",gram:"Ch 8 Part A §1–2 and §4",
+rule:["Verbs in -ομαι make participles in -όμενος, -ομένη, -όμενον. They decline like ἀγαθός.","The passive uses the same form: ὁ ἀγόμενος ὑπὸ τοῦ πνεύματος, the one led by the Spirit.","καίπερ + participle = although. παύομαι + participle = stop doing."],
+tb:["ptcMid"],
+b:["The one coming after me is stronger. = ὁ ἐρχόμενος|ὀπίσω μου|ἰσχυρότερός ἐστιν # ὁ ἔρχων|τὸν ἐρχόμενον",
+"I see the stranger going away. = βλέπω|τὸν ξένον|ἀπερχόμενον # ἀπερχομένου|ἀπερχόμενος",
+"Although he is weary, the student learns. = καίπερ κοπιῶν|ὁ μαθητὴς|μανθάνει # καίπερ κοπιᾷ|τοῦ μαθητοῦ",
+"Although he wants to sleep, the farmer works. = καίπερ βουλόμενος|καθεύδειν|ὁ γεωργὸς|ἐργάζεται # καίπερ βούλεται|καθεύδει",
+"Answering, Jacob speaks to Salome. = ἀποκρινόμενος|ὁ Ἰάκωβος|λέγει|τῇ Σαλώμῃ # ἀποκρινομένη|τῆς Σαλώμης",
+"Those led by the Spirit bear fruit. = οἱ ἀγόμενοι|ὑπὸ τοῦ πνεύματος|φέρουσιν|καρπόν # οἱ ἄγοντες|τὸ πνεῦμα",
+"I hear the woman who is praying. = ἀκούω|τῆς γυναικὸς|τῆς προσευχομένης # τοῦ προσευχομένου|τῇ γυναικί",
+"I stop working. = παύομαι|ἐργαζόμενος # ἐργάζομαι|ἐργαζόμενον",
+"@Say the opposite: ὁ καταβαίνων ἐκ τοῦ οὐρανοῦ. = ὁ ἀναβαίνων|εἰς τὸν οὐρανόν # ὁ ἀναβαίνει|ἐν τῷ οὐρανῷ"],
+s:[["τίς ἐστιν ὁ ἐρχόμενος;","Who is the one coming?","ὁ ἐρχόμενός ἐστιν ὁ διδάσκαλος."],["καίπερ κοπιῶν, τί ποιεῖς;","Although you are tired, what do you do?","καίπερ κοπιῶν, μανθάνω καὶ χαίρω."],["τί ἐστιν ὁ καρπὸς τοῦ πνεύματος;","What is the fruit of the Spirit?","ἀγάπη, χαρά, εἰρήνη, μακροθυμία, χρηστότης, ἀγαθωσύνη, πίστις, πραΰτης, ἐγκράτεια."]],
+r:["ἡ σάρξ · τὸ πνεῦμα · τὸ φρόνημα · ἡ ζωή","ὁ ξένος ἀπέρχεται χαίρων. ἡ Σαλώμη, βουλομένη μανθάνειν, ἐρωτᾷ περὶ τῆς σαρκός. ὁ δὲ Ἰάκωβος ἀποκρινόμενος λέγει ὅτι οἱ ἀγόμενοι ὑπὸ τοῦ πνεύματος ζῶσιν."]},
+
+{t:"The genitive absolute",k:"Gen. absolute",ch:[8],read:"Chapter 8, Part B",u:"Unit 3",gram:"Ch 8 Part A §3 · Ch 9 Part B §6 · Ch 11 Part A §1",
+rule:["\"While A does this, B does that.\" Drop ὅτε, and put A and its participle in the genitive.","ὅτε Μᾶρκος διδάσκει becomes Μάρκου διδάσκοντος.","Use it only when A is not the subject of the main sentence."],
+tb:["genabs"],
+b:["@Use the genitive absolute: ὅτε Μᾶρκος διδάσκει, οἱ μαθηταὶ μανθάνουσιν. = Μάρκου|διδάσκοντος|οἱ μαθηταὶ|μανθάνουσιν # Μᾶρκος|διδάσκων",
+"@Use the genitive absolute: ὅτε ὁ ἥλιος ἀνατέλλει, ὁ γεωργὸς σκάπτει. = τοῦ ἡλίου|ἀνατέλλοντος|ὁ γεωργὸς|σκάπτει # ὁ ἥλιος|ἀνατέλλων",
+"@Use the genitive absolute: ὅτε Ἰάκωβος ἔρχεται, τὰ τέκνα χαίρει. = Ἰακώβου|ἐρχομένου|τὰ τέκνα|χαίρει # Ἰάκωβος|ἐρχόμενος",
+"@Use the genitive absolute: ὅτε ὀψία γίνεται, ἐσθίομεν τὸ δεῖπνον. = ὀψίας|γινομένης|ἐσθίομεν|τὸ δεῖπνον # ὀψία|γινομένου",
+"@Use the genitive absolute: ὅτε αὐτοὶ λαλοῦσιν, ἡ Μάρθα ἔρχεται. = αὐτῶν|λαλούντων|ἡ Μάρθα|ἔρχεται # αὐτοὶ|λαλοῦντες",
+"@Use the genitive absolute: ὅτε ὁ οἶνος ὑστερεῖ, ἡ Μαρία λέγει. = τοῦ οἴνου|ὑστεροῦντος|ἡ Μαρία|λέγει # ὁ οἶνος|ὑστερῶν",
+"@Use the genitive absolute: ὅτε ἡ γυνὴ προσεύχεται, τὸ τέκνον καθεύδει. = τῆς γυναικὸς|προσευχομένης|τὸ τέκνον|καθεύδει # τῇ γυναικί|προσευχομένου",
+"@Use the genitive absolute: ὅτε τὸ καῦμα παύεται, οἱ γεωργοὶ ἐργάζονται. = τοῦ καύματος|παυομένου|οἱ γεωργοὶ|ἐργάζονται # τὸ καῦμα|παυομένης",
+"@Say the opposite: τοῦ ἡλίου ἀνατέλλοντος ἐργαζόμεθα. = τοῦ ἡλίου|δύνοντος|ἀναπαυόμεθα # δύνων|ἀναπαύομαι"],
+s:[["τοῦ Μάρκου διδάσκοντος, τί ποιεῖς;","While Mark teaches, what do you do?","τοῦ Μάρκου διδάσκοντος, ἐγὼ ἀκούω καὶ μανθάνω."],["ὀψίας γινομένης, τί ποιεῖτε;","When evening comes, what do you all do?","ὀψίας γινομένης, ἐσθίομεν τὸ δεῖπνον."],["τοῦ ἡλίου ἀνατέλλοντος, τί ποιεῖ ὁ γεωργός;","While the sun rises, what does the farmer do?","τοῦ ἡλίου ἀνατέλλοντος, πορεύεται πρὸς τὸν ἀγρόν."]],
+r:["ὁ ἥλιος · ὁ καρπός · τὸ δένδρον · ἡ χαρά","τοῦ ἡλίου λάμποντος, ἡ Σαλώμη ἐρωτᾷ περὶ τοῦ καρποῦ. ὥσπερ τὸ δένδρον φέρει καρπόν, οὕτως τὸ πνεῦμα φέρει καρπὸν ἐν τῷ πιστεύοντι. τοῦ Ἰακώβου λέγοντος, ἡ Σαλώμη χαίρει."]},
+
+{t:"Imperfect active and ἦν",k:"ἔβλεπον",ch:[9],read:"Chapter 9, Part A",u:"Unit 3",gram:"Ch 9 Part A §1–3",
+rule:["The imperfect says what was going on or used to happen: ἔβλεπον, I was seeing.","Add ἐ- in front: σκάπτω, ἔσκαπτον. An opening vowel lengthens: ἀκούω, ἤκουον.","ἔβλεπον can be \"I\" or \"they\". The rest of the sentence decides."],
+tb:["impf","impfI"],
+b:["I was digging the field for a long time. = ἔσκαπτον|τὸν ἀγρὸν|πολὺν χρόνον # σκάπτω|ἔσκαπτεν",
+"The disciples were eating the fruits. = οἱ μαθηταὶ|ἤσθιον|τοὺς καρπούς # ἤσθιεν|ἐσθίουσιν",
+"When I was young, I used to walk to the field. = ὅτε|ἤμην|νέος|περιεπάτουν|πρὸς τὸν ἀγρόν # ἦν|περιπατῶ",
+"The stones were large. = οἱ λίθοι|ἦσαν|μεγάλοι # ἦν|μεγάλους",
+"What were you doing yesterday? = τί|ἐποίεις|ἐχθές; # ποιεῖς|ἐποίει",
+"We were helping our father. = ἐβοηθοῦμεν|τῷ πατρὶ|ἡμῶν # βοηθοῦμεν|τὸν πατέρα",
+"While the sun was rising, the farmer was lifting the stones. = τοῦ ἡλίου|ἀνατέλλοντος|ὁ γεωργὸς|ᾖρεν|τοὺς λίθους # αἴρει|ᾖρον",
+"@Move it to yesterday, still going on: ὁ Μᾶρκος διδάσκει τοὺς μαθητάς. = ὁ Μᾶρκος|ἐδίδασκεν|τοὺς μαθητάς # ἐδίδασκον|διδάσκει",
+"@Say it another way: ἑσπέρα ἦν. = ὀψία|ἦν # ὀψίας|ἦσαν"],
+s:[["τί ἐποίεις ἐχθές;","What were you doing yesterday?","ἐχθὲς ἔγραφον καὶ ἀνεγίνωσκον τὸ βιβλίον."],["ποῦ ἦς ἐχθές;","Where were you yesterday?","ἤμην ἐν τῷ οἴκῳ."],["τί ἐποίει ὁ Ἰάκωβος ὅτε ἦν νέος;","What did James use to do when he was young?","ἔσκαπτεν τὸν ἀγρὸν καὶ ᾖρεν τοὺς λίθους."]],
+r:["ἡ ἑσπέρα · τὰ τέκνα · ὁ λύκος · δάκνω","ἑσπέρα ἦν, καὶ ὁ πατὴρ ἐκάθητο ἐν τῷ οἴκῳ. ὁ Πέτρος ἔπαιζεν ὡς λύκος καὶ ἔδακνεν τὸν ἀδελφόν. ὁ δὲ πατὴρ ἐδίδασκεν αὐτὸν μετὰ πραΰτητος."]},
+
+{t:"Imperfect middle, and imperfect or aorist?",k:"ἐβουλόμην",ch:[9],read:"Chapter 9, Part B",u:"Unit 3",gram:"Ch 9 Part A §4–5 · Ch 10 Part A §3",
+rule:["Verbs in -ομαι: ἐβουλόμην, ἐβούλου, ἐβούλετο, ἐβουλόμεθα, ἐβούλεσθε, ἐβούλοντο.","A prefix stays in front of the ἐ-: διαλέγομαι, διελεγόμην.","Imperfect = a film of the action (πολὺν χρόνον). Aorist = one snapshot, finished."],
+tb:["impfMid","aspect"],
+b:["I was wanting to rest. = ἐβουλόμην|ἀναπαύεσθαι # βούλομαι|ἀναπαύομαι",
+"We were travelling to the village. = ἐπορευόμεθα|πρὸς τὴν κώμην # πορευόμεθα|ἐπορεύοντο",
+"Jacob was sitting beside the spring. = ὁ Ἰάκωβος|ἐκάθητο|παρὰ τῇ πηγῇ # ἐκαθήμην|κάθηται",
+"They were working all day. = εἰργάζοντο|ὅλην τὴν ἡμέραν # ἐργάζονται|εἰργάζετο",
+"They were toiling all night, and then took many fish. = ἐκοπίων|ὅλην τὴν νύκτα|καὶ ἔλαβον|πολλοὺς ἰχθύας # καὶ ἐλάμβανον|ἐκοπία",
+"You were discussing with the woman. = διελέγου|μετὰ τῆς γυναικός # διαλέγῃ|τὴν γυναῖκα",
+"He was coming to the house. = ἤρχετο|πρὸς τὸν οἶκον # ἔρχεται|ἤρχοντο",
+"He was greeting his friends. = ἠσπάζετο|τοὺς φίλους|αὐτοῦ # ἀσπάζεται|τοῖς φίλοις",
+"@Say the opposite: ἠρώτα τὸν πατέρα. = ἀπεκρίνετο|τῷ πατρί # ἀποκρίνεται|τοῦ πατρός"],
+s:[["τί ἐβούλου ποιεῖν ἐχθές;","What did you want to do yesterday?","ἐβουλόμην ἀναπαύεσθαι."],["ποῦ εἰργάζου;","Where were you working?","εἰργαζόμην ἐν τῷ οἴκῳ."],["περὶ τίνος διελέγεσθε ἐν τῷ μαθήματι;","What were you all discussing in class?","διελεγόμεθα περὶ τῆς παραβολῆς."]],
+r:["τὸ δεῖπνον · ἡ τράπεζα · ὁ ἰχθύς · τὸ ποτήριον","ὀψίας γινομένης, πάντες ἐκάθηντο περὶ τὴν τράπεζαν. ἤσθιον ἄρτον καὶ ἰχθὺν καὶ ἔπινον. ὁ πατὴρ διηγεῖτο ὅτι ἐπορεύετο ἐν τῇ ὁδῷ."]},
+
+{t:"The second aorist",k:"ἔλαβον",ch:[10],read:"Chapter 10, Part A",u:"Unit 4",gram:"Ch 10 Part A §2 and §4",
+rule:["Same endings as the imperfect, but a different stem: ἐλάμβανον, I was taking; ἔλαβον, I took.","The new stem has to be learned: ἐσθίω, ἔφαγον; τρέχω, ἔδραμον; λέγω, εἶπον; φέρω, ἤνεγκον."],
+tb:["aor2","aorLab"],
+b:["What did you eat yesterday? = τί|ἔφαγες|ἐχθές; # ἐσθίεις|ἔφαγεν",
+"I ate the rice and the fish. = ἔφαγον|τὴν ὄρυζαν|καὶ τὸν ἰχθύν # ἐσθίω|ἔφαγεν",
+"We ran into the house and found the child. = ἐδράμομεν|εἰς τὴν οἰκίαν|καὶ εὕρομεν|τὸ παιδίον # τρέχομεν|καὶ εὑρίσκομεν",
+"Matthew brought two fish. = ὁ Μαθθαῖος|ἤνεγκεν|δύο ἰχθύας # φέρει|ἤνεγκον",
+"You all came very early. = ἤλθετε|λίαν πρωΐ # ἦλθον|ἔρχεσθε",
+"The women saw the light. = αἱ γυναῖκες|εἶδον|τὸ φῶς # εἶδεν|βλέπουσιν",
+"I learned the parable. = ἔμαθον|τὴν παραβολήν # μανθάνω|ἔμαθεν",
+"The seed fell on the road. = ὁ σπόρος|ἔπεσεν|ἐπὶ τὴν ὁδόν # πίπτει|ἔπεσον",
+"@Say the opposite: ἦλθον ἐκεῖ. = ἦλθον|ὧδε # ἔρχομαι|ἤδη"],
+s:[["τί ἔφαγες ἐχθές;","What did you eat yesterday?","ἔφαγον τὴν ὄρυζαν καὶ τοὺς καρπούς."],["τί ἔπιες σήμερον;","What did you drink today?","ἔπιον ὕδωρ καὶ γάλα."],["τί ἔμαθες ἐν τῷ μαθήματι;","What did you learn in class?","ἔμαθον τὸν δεύτερον ἀόριστον."]],
+r:["ὁ ἀλέκτωρ · ἡ ὑδρία · δύο ἰχθύες · τὸ ἄριστον","πρωΐ ἡ Μαγδαληνὴ ἦλθεν φέρουσα ὕδωρ. ὁ Μαθθαῖος ἔδραμεν πρὸς τὴν θάλασσαν καὶ ἔλαβεν δύο ἰχθύας. ὁ δὲ Πέτρος εἶπεν· ἔφαγον καὶ ἔπιον!"]},
+
+{t:"Aorist: to do, do it!, so that",k:"λαβεῖν",ch:[10],read:"Chapter 10, Part B",u:"Unit 4",gram:"Ch 10 Part A §5 · Part B §6–7",
+rule:["Outside the indicative, the ἐ- drops off and the stem stays: ἔλαβον, λαβεῖν, λάβε, λαβών.","After ἵνα: λάβω, λάβῃς, λάβῃ, λάβωμεν, λάβητε, λάβωσιν.","λαβών comes first in time: λαβὼν τὸν ἄρτον ἐσθίει, having taken the bread, he eats."],
+tb:["aorForms","aorSubj"],
+b:["I want to learn the parable. = θέλω|μαθεῖν|τὴν παραβολήν # ἔμαθον|μάθε",
+"Take and eat the bread! = λάβε|καὶ φάγε|τὸν ἄρτον # ἔλαβες|καὶ φαγεῖν",
+"Come here, Peter! = ἐλθὲ|ὧδε|ὦ Πέτρε # ἦλθες|ὁ Πέτρος",
+"He came in order to see Jesus. = ἦλθεν|ἵνα ἴδῃ|τὸν Ἰησοῦν # ἵνα εἶδεν|ἔρχεται",
+"Having taken the bread, Jesus breaks it. = λαβὼν|τὸν ἄρτον|ὁ Ἰησοῦς|κλᾷ αὐτόν # ἔλαβεν|λαβεῖν",
+"Tell me the name! = εἰπέ|μοι|τὸ ὄνομα # εἶπες|με",
+"Having found the child, the woman rejoices. = ἡ γυνὴ|εὑροῦσα|τὸ παιδίον|χαίρει # εὑρὼν|εὑρεῖν",
+"Let us take the books! = λάβωμεν|τὰ βιβλία # ἐλάβομεν|λαμβάνομεν",
+"@Say the opposite: ἄνοιγε τὴν θύραν! = κλεῖε|τὴν θύραν # κλείω|ἡ θύρα"],
+s:[["τί θέλεις φαγεῖν;","What do you want to eat?","θέλω φαγεῖν ἄρτον καὶ μέλι."],["διὰ τί ἦλθες;","Why did you come?","ἦλθον ἵνα μάθω ἑλληνιστί."],["θέλεις ἰδεῖν τὴν θάλασσαν;","Do you want to see the sea?","ναί, θέλω ἰδεῖν τὴν θάλασσαν."]],
+r:["ὁ σπείρων · ἡ ὁδός · ἡ πέτρα · αἱ ἄκανθαι · ἡ γῆ ἡ καλή","ὁ σπείρων ἐξῆλθεν σπείρειν. ὃ μὲν ἔπεσεν παρὰ τὴν ὁδόν, ἄλλο ἐπὶ τὴν πέτραν, ἄλλο εἰς τὰς ἀκάνθας. ἄλλο δὲ ἔπεσεν εἰς τὴν γῆν τὴν καλὴν καὶ ἤνεγκεν καρπόν."]},
+
+{t:"ἔδωκα, ἔθηκα, ἀφῆκα, ἔγνων",k:"ἔδωκα",ch:[11],read:"Chapter 11, Part A",u:"Unit 4",gram:"Ch 11 Part A §6 · Ch 5 Part B §15",
+rule:["δίδωμι, τίθημι, ἀφίημι and συνίημι take -κα: ἔδωκα, ἔθηκα, ἀφῆκα, συνῆκα.","Their commands are short: δός, θές, ἄφες. Many: δότε, θέτε, ἄφετε.","γινώσκω and βαίνω keep a long vowel all through: ἔγνων, ἔγνως, ἔγνω; κατέβην, κατέβης, κατέβη."],
+tb:["kappa","kappaF"],
+b:["The father gave good seed to his sons. = ὁ πατὴρ|ἔδωκεν|καλὸν σπόρον|τοῖς υἱοῖς # ἔδωκαν|τοὺς υἱούς",
+"Give me the bread! = δός|μοι|τὸν ἄρτον # ἔδωκας|με",
+"The man placed the foundation on the rock. = ὁ ἀνὴρ|ἔθηκεν|τὸν θεμέλιον|ἐπὶ τὴν πέτραν # τίθησιν|ἔθηκα",
+"Forgive us our sins! = ἄφες|ἡμῖν|τὰς ἁμαρτίας ἡμῶν # ἀφῆκας|ἡμᾶς",
+"We left the animals in the field. = ἀφήκαμεν|τὰ ζῷα|ἐν τῷ ἀγρῷ # ἀφίεμεν|εἰς τὸν ἀγρόν",
+"The disciples did not understand the parable. = οἱ μαθηταὶ|οὐ συνῆκαν|τὴν παραβολήν # οὐ συνῆκεν|μὴ συνῆκαν",
+"They recognised him. = ἔγνωσαν|αὐτόν # ἔγνω|αὐτός",
+"The rain came down and the house fell. = ἡ βροχὴ|κατέβη|καὶ ἡ οἰκία|ἔπεσεν # κατέβησαν|πίπτει",
+"@Say the opposite: ἡ οἰκία τοῦ φρονίμου ἐστὶν ἐπὶ τῇ πέτρᾳ. = ἡ οἰκία|τοῦ μωροῦ|ἐστὶν ἐπὶ τῇ ἄμμῳ # τῷ μωρῷ|ἐστὶν ἐπὶ τῇ πέτρᾳ"],
+s:[["τί ἔδωκεν ὁ Ἰάκωβος τοῖς υἱοῖς;","What did James give his sons?","ἔδωκεν αὐτοῖς καλὸν σπόρον."],["ποῦ ἔθηκας τὸ βιβλίον;","Where did you put the book?","ἔθηκα τὸ βιβλίον ἐπὶ τὴν τράπεζαν."],["συνῆκας τὴν παραβολήν;","Did you understand the parable?","ναί, συνῆκα. / οὔπω συνῆκα."]],
+r:["ὁ φρόνιμος · ὁ μωρός · ἡ πέτρα · ἡ ἄμμος · ἡ βροχή","ὁ φρόνιμος ἔθηκεν τὸν θεμέλιον ἐπὶ τὴν πέτραν, ὁ δὲ μωρὸς ἐπὶ τὴν ἄμμον. κατέβη ἡ βροχή. ἡ οἰκία τοῦ φρονίμου οὐκ ἔπεσεν, ἀλλ᾽ ἡ οἰκία τοῦ μωροῦ ἔπεσεν."]},
+
+{t:"Family nouns, comparison, τό + infinitive",k:"μείζων",ch:[11],read:"Chapter 11, Part B",u:"Unit 4",gram:"Ch 11 Part A §2 and §4 · Ch 9 Part B §9",
+rule:["Third-declension nouns show their stem in the genitive: γυνή, γυναικός; σάρξ, σαρκός.","More than = -τερος or -ων, with the genitive: ἰσχυρότερος τοῦ Πέτρου, stronger than Peter.","τό turns an infinitive into a noun: τὸ χαίρειν, rejoicing; ἐν τῷ σπείρειν, while sowing."],
+tb:["third","compare"],
+b:["Matthew is stronger than Peter. = ὁ Μαθθαῖος|ἰσχυρότερός ἐστιν|τοῦ Πέτρου # τὸν Πέτρον|ἰσχυρός ἐστιν",
+"The daughter helps her mother. = ἡ θυγάτηρ|βοηθεῖ|τῇ μητρὶ|αὐτῆς # τὴν μητέρα|τὴν θυγατέρα",
+"The man loves his wife. = ὁ ἀνὴρ|ἀγαπᾷ|τὴν γυναῖκα|αὐτοῦ # τὸν ἄνδρα|τῆς γυναικός",
+"While the men were sleeping, the enemy came. = ἐν τῷ καθεύδειν|τοὺς ἀνθρώπους|ἦλθεν|ὁ ἐχθρός # οἱ ἄνθρωποι|ἐν τῷ καθεύδει",
+"Rejoicing is good. = τὸ χαίρειν|καλόν ἐστιν # τὸ χαίρει|καλός ἐστιν",
+"The time for sowing came. = ἦλθεν|ὁ καιρὸς|τοῦ σπείρειν # τὸ σπείρειν|τῷ σπείρειν",
+"God is greater than our heart. = ὁ θεὸς|μείζων ἐστὶν|τῆς καρδίας ἡμῶν # μέγας ἐστὶν|τὴν καρδίαν ἡμῶν",
+"I hear my father's voice. = ἀκούω|τῆς φωνῆς|τοῦ πατρός μου # τῇ φωνῇ|τῷ πατρί μου",
+"@Say it another way: ὁ Πέτρος μικρότερός ἐστιν τοῦ Μαθθαίου. = ὁ Μαθθαῖος|μείζων ἐστὶν|τοῦ Πέτρου # μέγας ἐστὶν|τὸν Πέτρον"],
+s:[["τίς ἐστιν μείζων, ὁ Μαθθαῖος ἢ ὁ Πέτρος;","Who is older, Matthew or Peter?","ὁ Μαθθαῖος μείζων ἐστὶν τοῦ Πέτρου."],["τί ἐστιν καλόν;","What is good?","τὸ ἀγαπᾶν ἀλλήλους καλόν ἐστιν."],["τίς βοηθεῖ τῇ μητρί;","Who helps the mother?","ἡ θυγάτηρ βοηθεῖ τῇ μητρί."]],
+r:["ὁ πατήρ · δύο υἱοί · ὁ νεώτερος · ὁ λιμός · ἡ χαρά","ἄνθρωπός τις εἶχεν δύο υἱούς. ὁ νεώτερος ἔλαβεν τὸν βίον καὶ ἀπῆλθεν. ἐν τῷ λιμῷ ἦλθεν πάλιν πρὸς τὸν πατέρα, καὶ ὁ πατὴρ ἰδὼν αὐτὸν ἔδραμεν καὶ κατεφίλει αὐτόν."]},
+
+{t:"Mixed review and the first aorist",k:"ἐπίστευσα",ch:[1,2,3,4,5,6,7,8,9,10,11,0],read:"Chapter 12, opening",u:"Unit 4",gram:"Ch 10 Part A §1",
+rule:["The first aorist adds ἐ- and -σα: πιστεύω, ἐπίστευσα.","Contract vowels lengthen first: ποιῶ, ἐποίησα; λαλῶ, ἐλάλησα.","κ, γ, σκ + σ = ξ (ἐδίδαξα). π, φ + σ = ψ (ἔγραψα). τ, δ, ζ drop (ἐβάπτισα)."],
+tb:["aor1","aor1F"],
+b:["Salome heard and believed. = ἡ Σαλώμη|ἤκουσεν|καὶ ἐπίστευσεν # ἀκούει|καὶ ἐπίστευσα",
+"What did Jesus do? = τί|ἐποίησεν|ὁ Ἰησοῦς; # ποιεῖ|ἐποίησας",
+"I taught them about the kingdom. = ἐδίδαξα|αὐτοὺς|περὶ τῆς βασιλείας # ἐδίδαξεν|αὐτοῖς",
+"John baptised him in the water. = ὁ Ἰωάννης|ἐβάπτισεν|αὐτὸν|ἐν τῷ ὕδατι # βαπτίζεται|αὐτός",
+"We wrote the words in the book. = ἐγράψαμεν|τὰ ῥήματα|ἐν τῷ βιβλίῳ # γράφομεν|ἔγραψαν",
+"We want to hear these things. = θέλομεν|ἀκοῦσαι|ταῦτα # ἠκούσαμεν|ἀκούσατε",
+"Listen, children! = ἀκούσατε|ὦ τέκνα # ἠκούσατε|ἄκουσον",
+"You all sowed the word in the heart. = ἐσπείρατε|τὸν λόγον|ἐν τῇ καρδίᾳ # σπείρετε|ἐσπείραμεν",
+"@Say the opposite: καλῶς ἐποίησας. = κακῶς|ἐποίησας # κακός|ἐποίησα"],
+s:[["τί ἐποίησας ἐχθές;","What did you do yesterday?","ἐχθὲς ἔγραψα καὶ ἐλάλησα ἑλληνιστί."],["τίς ἐβάπτισεν τὸν Ἰησοῦν;","Who baptised Jesus?","ὁ Ἰωάννης ἐβάπτισεν αὐτὸν ἐν τῷ ὕδατι."],["τί ἔμαθες ἐν ταύταις ταῖς ἡμέραις;","What have you learned in these days?","ἔμαθον τὰς μετοχὰς καὶ τὸν ἀόριστον."]],
+r:["ὁ Ἰησοῦς · ὁ Ἰωάννης · ἡ ἔρημος · ὁ διάβολος · τὸ ῥῆμα","ὁ Ἰωάννης ἐβάπτισεν τὸν Ἰησοῦν. τὸ πνεῦμα ἐξέβαλεν αὐτὸν εἰς τὴν ἔρημον. ἦλθεν ὁ διάβολος, ἀλλ᾽ ὁ Ἰησοῦς ἐνίκησεν αὐτὸν τῷ ῥήματι τοῦ θεοῦ."]}
+];
+// Tables: title | columns, then one line per row. First cell names the row.
+const P="I|you|he, she|we|you all|they".split("|");
+const verb=(t,c,...cols)=>({t,c,r:P.map((p,i)=>[p,...cols.map(x=>x.split(" ")[i])])});
+const tab=(t,c,...r)=>({t,c:c.split("|"),r:r.map(x=>x.split("|"))});
+const TB={
+nouns:tab("Singular","the farmer|the voice|the day|the tree","nominative|ὁ γεωργός|ἡ φωνή|ἡ ἡμέρα|τὸ δένδρον","accusative|τὸν γεωργόν|τὴν φωνήν|τὴν ἡμέραν|τὸ δένδρον","genitive|τοῦ γεωργοῦ|τῆς φωνῆς|τῆς ἡμέρας|τοῦ δένδρου","dative|τῷ γεωργῷ|τῇ φωνῇ|τῇ ἡμέρᾳ|τῷ δένδρῳ"),
+nounsPl:tab("Plural","the farmers|the voices|the days|the trees","nominative|οἱ γεωργοί|αἱ φωναί|αἱ ἡμέραι|τὰ δένδρα","accusative|τοὺς γεωργούς|τὰς φωνάς|τὰς ἡμέρας|τὰ δένδρα","genitive|τῶν γεωργῶν|τῶν φωνῶν|τῶν ἡμερῶν|τῶν δένδρων","dative|τοῖς γεωργοῖς|ταῖς φωναῖς|ταῖς ἡμέραις|τοῖς δένδροις"),
+present:verb("Present",["βλέπω, see","εἰμί, am","δίδωμι, give"],"βλέπω βλέπεις βλέπει βλέπομεν βλέπετε βλέπουσιν","εἰμί εἶ ἐστίν ἐσμέν ἐστέ εἰσίν","δίδωμι δίδως δίδωσιν δίδομεν δίδοτε διδόασιν"),
+contracts:verb("Contract verbs, present",["φιλῶ, love","ἀγαπῶ, love","φανερῶ, reveal"],"φιλῶ φιλεῖς φιλεῖ φιλοῦμεν φιλεῖτε φιλοῦσιν","ἀγαπῶ ἀγαπᾷς ἀγαπᾷ ἀγαπῶμεν ἀγαπᾶτε ἀγαπῶσιν","φανερῶ φανεροῖς φανεροῖ φανεροῦμεν φανεροῦτε φανεροῦσιν"),
+middle:verb("Present in -ομαι",["ἔρχομαι, come","βούλομαι, want","δύναμαι, can"],"ἔρχομαι ἔρχῃ ἔρχεται ἐρχόμεθα ἔρχεσθε ἔρχονται","βούλομαι βούλῃ βούλεται βουλόμεθα βούλεσθε βούλονται","δύναμαι δύνασαι δύναται δυνάμεθα δύνασθε δύνανται"),
+infinitives:tab("Infinitives","to…","βλέπω, see|βλέπειν","φιλῶ, love|φιλεῖν","ἀγαπῶ, love|ἀγαπᾶν","φανερῶ, reveal|φανεροῦν","ἔρχομαι, come|ἔρχεσθαι","βούλομαι, want|βούλεσθαι","ἐργάζομαι, work|ἐργάζεσθαι","δίδωμι, give|διδόναι","εἰμί, be|εἶναι"),
+passive:verb("Present passive",["διδάσκω, teach","διδάσκομαι, am taught"],"διδάσκω διδάσκεις διδάσκει διδάσκομεν διδάσκετε διδάσκουσιν","διδάσκομαι διδάσκῃ διδάσκεται διδασκόμεθα διδάσκεσθε διδάσκονται"),
+subj:verb("After ἵνα, ἐάν, ὅταν",["βλέπω, fact","βλέπω, after ἵνα","ἔρχομαι, fact","ἔρχομαι, after ἵνα"],"βλέπω βλέπεις βλέπει βλέπομεν βλέπετε βλέπουσιν","βλέπω βλέπῃς βλέπῃ βλέπωμεν βλέπητε βλέπωσιν","ἔρχομαι ἔρχῃ ἔρχεται ἐρχόμεθα ἔρχεσθε ἔρχονται","ἔρχωμαι ἔρχῃ ἔρχηται ἐρχώμεθα ἔρχησθε ἔρχωνται"),
+commands:tab("Commands","you!|you all!|let him…!","λέγω, say|λέγε|λέγετε|λεγέτω","ἀκούω, hear|ἄκουε|ἀκούετε|ἀκουέτω","μανθάνω, learn|μάνθανε|μανθάνετε|μανθανέτω","ποιῶ, do|ποίει|ποιεῖτε|ποιείτω","ἔρχομαι, come|ἔρχου|ἔρχεσθε|ἐρχέσθω"),
+ptcAct:tab("The one seeing","masculine|feminine|neuter","nominative|ὁ βλέπων|ἡ βλέπουσα|τὸ βλέπον","accusative|τὸν βλέποντα|τὴν βλέπουσαν|τὸ βλέπον","genitive|τοῦ βλέποντος|τῆς βλεπούσης|τοῦ βλέποντος","dative|τῷ βλέποντι|τῇ βλεπούσῃ|τῷ βλέποντι"),
+ptcPl:tab("Those seeing","masculine|feminine|neuter","nominative|οἱ βλέποντες|αἱ βλέπουσαι|τὰ βλέποντα","accusative|τοὺς βλέποντας|τὰς βλεπούσας|τὰ βλέποντα","genitive|τῶν βλεπόντων|τῶν βλεπουσῶν|τῶν βλεπόντων","dative|τοῖς βλέπουσιν|ταῖς βλεπούσαις|τοῖς βλέπουσιν"),
+ptcCon:tab("The one loving","φιλῶ, masc.|φιλῶ, fem.|ἀγαπῶ, masc.|ἀγαπῶ, fem.","nominative|ὁ φιλῶν|ἡ φιλοῦσα|ὁ ἀγαπῶν|ἡ ἀγαπῶσα","accusative|τὸν φιλοῦντα|τὴν φιλοῦσαν|τὸν ἀγαπῶντα|τὴν ἀγαπῶσαν","genitive|τοῦ φιλοῦντος|τῆς φιλούσης|τοῦ ἀγαπῶντος|τῆς ἀγαπώσης","dative|τῷ φιλοῦντι|τῇ φιλούσῃ|τῷ ἀγαπῶντι|τῇ ἀγαπώσῃ"),
+ptcMid:tab("The one coming","he who|she who|they who","nominative|ὁ ἐρχόμενος|ἡ ἐρχομένη|οἱ ἐρχόμενοι","accusative|τὸν ἐρχόμενον|τὴν ἐρχομένην|τοὺς ἐρχομένους","genitive|τοῦ ἐρχομένου|τῆς ἐρχομένης|τῶν ἐρχομένων","dative|τῷ ἐρχομένῳ|τῇ ἐρχομένῃ|τοῖς ἐρχομένοις"),
+genabs:tab("From \"X does\" to \"while X does\"","ὅτε…|genitive absolute","Mark teaches|Μᾶρκος διδάσκει|Μάρκου διδάσκοντος","the sun rises|ὁ ἥλιος ἀνατέλλει|τοῦ ἡλίου ἀνατέλλοντος","Jacob comes|Ἰάκωβος ἔρχεται|Ἰακώβου ἐρχομένου","evening comes|ὀψία γίνεται|ὀψίας γινομένης","they speak|αὐτοὶ λαλοῦσιν|αὐτῶν λαλούντων","the woman speaks|ἡ γυνὴ λαλεῖ|τῆς γυναικὸς λαλούσης","Herod rules|Ἡρῴδης βασιλεύει|Ἡρῴδου βασιλεύοντος"),
+impf:verb("Imperfect active",["βλέπω, was seeing","φιλῶ, was loving","εἰμί, was"],"ἔβλεπον ἔβλεπες ἔβλεπεν ἐβλέπομεν ἐβλέπετε ἔβλεπον","ἐφίλουν ἐφίλεις ἐφίλει ἐφιλοῦμεν ἐφιλεῖτε ἐφίλουν","ἤμην ἦς ἦν ἦμεν ἦτε ἦσαν"),
+impfI:tab("Watch the front of the word","I was…","ἀκούω, hear|ἤκουον","ἐσθίω, eat|ἤσθιον","αἴρω, lift|ᾖρον","ἔχω, have|εἶχον","περιπατῶ, walk|περιεπάτουν","ποιῶ, do|ἐποίουν","γράφω, write|ἔγραφον","πιστεύω, believe|ἐπίστευον"),
+impfMid:verb("Imperfect in -ομην",["βούλομαι, wanted","ἐργάζομαι, was working"],"ἐβουλόμην ἐβούλου ἐβούλετο ἐβουλόμεθα ἐβούλεσθε ἐβούλοντο","εἰργαζόμην εἰργάζου εἰργάζετο εἰργαζόμεθα εἰργάζεσθε εἰργάζοντο"),
+aspect:tab("Three times side by side","I do|I was doing|I did","take|λαμβάνω|ἐλάμβανον|ἔλαβον","eat|ἐσθίω|ἤσθιον|ἔφαγον","say|λέγω|ἔλεγον|εἶπον","carry|φέρω|ἔφερον|ἤνεγκον","come|ἔρχομαι|ἠρχόμην|ἦλθον","drink|πίνω|ἔπινον|ἔπιον","run|τρέχω|ἔτρεχον|ἔδραμον","learn|μανθάνω|ἐμάνθανον|ἔμαθον","become|γίνομαι|ἐγινόμην|ἐγενόμην"),
+aor2:tab("Second aorist","I did","ἐσθίω, eat|ἔφαγον","λαμβάνω, take|ἔλαβον","μανθάνω, learn|ἔμαθον","ἔρχομαι, come|ἦλθον","βλέπω, see|εἶδον","λέγω, say|εἶπον","φέρω, carry|ἤνεγκον","τρέχω, run|ἔδραμον","εὑρίσκω, find|εὗρον","πίνω, drink|ἔπιον","βάλλω, throw|ἔβαλον","πίπτω, fall|ἔπεσον","ἄγω, lead|ἤγαγον","ἀποθνῄσκω, die|ἀπέθανον","ἁμαρτάνω, sin|ἥμαρτον"),
+aorLab:verb("ἔλαβον and ἐγενόμην",["λαμβάνω, took","γίνομαι, became"],"ἔλαβον ἔλαβες ἔλαβεν ἐλάβομεν ἐλάβετε ἔλαβον","ἐγενόμην ἐγένου ἐγένετο ἐγενόμεθα ἐγένεσθε ἐγένοντο"),
+aorForms:tab("One stem, four uses","I did|to do|do it!|having done","λαμβάνω, take|ἔλαβον|λαβεῖν|λάβε|λαβών","ἐσθίω, eat|ἔφαγον|φαγεῖν|φάγε|φαγών","μανθάνω, learn|ἔμαθον|μαθεῖν|μάθε|μαθών","ἔρχομαι, come|ἦλθον|ἐλθεῖν|ἐλθέ|ἐλθών","βλέπω, see|εἶδον|ἰδεῖν|ἴδε|ἰδών","λέγω, say|εἶπον|εἰπεῖν|εἰπέ|εἰπών","φέρω, carry|ἤνεγκον|ἐνεγκεῖν|ἔνεγκε|ἐνεγκών","τρέχω, run|ἔδραμον|δραμεῖν|δράμε|δραμών","πίνω, drink|ἔπιον|πιεῖν|πίε|πιών"),
+aorSubj:verb("After ἵνα",["λαμβάνω, may take","ἔρχομαι, may come"],"λάβω λάβῃς λάβῃ λάβωμεν λάβητε λάβωσιν","ἔλθω ἔλθῃς ἔλθῃ ἔλθωμεν ἔλθητε ἔλθωσιν"),
+kappa:verb("Aorists in -κα, and ἔγνων",["δίδωμι, gave","ἀφίημι, forgave","γινώσκω, knew","καταβαίνω, went down"],"ἔδωκα ἔδωκας ἔδωκεν ἐδώκαμεν ἐδώκατε ἔδωκαν","ἀφῆκα ἀφῆκας ἀφῆκεν ἀφήκαμεν ἀφήκατε ἀφῆκαν","ἔγνων ἔγνως ἔγνω ἔγνωμεν ἔγνωτε ἔγνωσαν","κατέβην κατέβης κατέβη κατέβημεν κατέβητε κατέβησαν"),
+kappaF:tab("Short commands","you!|you all!|to…","δίδωμι, give|δός|δότε|δοῦναι","τίθημι, place|θές|θέτε|θεῖναι","ἀφίημι, forgive|ἄφες|ἄφετε|ἀφεῖναι","γινώσκω, know|γνῶθι|γνῶτε|γνῶναι","καταβαίνω, go down|κατάβηθι|κατάβητε|καταβῆναι"),
+third:tab("Family, flesh, name","nominative|accusative|genitive|dative","mother|μήτηρ|μητέρα|μητρός|μητρί","father|πατήρ|πατέρα|πατρός|πατρί","daughter|θυγάτηρ|θυγατέρα|θυγατρός|θυγατρί","man|ἀνήρ|ἄνδρα|ἀνδρός|ἀνδρί","woman|γυνή|γυναῖκα|γυναικός|γυναικί","flesh|σάρξ|σάρκα|σαρκός|σαρκί","hand|χείρ|χεῖρα|χειρός|χειρί","name|ὄνομα|ὄνομα|ὀνόματος|ὀνόματι"),
+compare:tab("Comparison","plain|more|most","small|μικρός|μικρότερος|μικρότατος","strong|ἰσχυρός|ἰσχυρότερος|ἰσχυρότατος","great|μέγας|μείζων|μέγιστος","many|πολύς|πλείων|πλεῖστος","good|ἀγαθός|βελτίων|βέλτιστος"),
+aor1:verb("First aorist",["πιστεύω, believed","ποιῶ, did"],"ἐπίστευσα ἐπίστευσας ἐπίστευσεν ἐπιστεύσαμεν ἐπιστεύσατε ἐπίστευσαν","ἐποίησα ἐποίησας ἐποίησεν ἐποιήσαμεν ἐποιήσατε ἐποίησαν"),
+aor1F:tab("Its other uses","I did|to do|do it!","πιστεύω, believe|ἐπίστευσα|πιστεῦσαι|πίστευσον","ἀκούω, hear|ἤκουσα|ἀκοῦσαι|ἄκουσον","ποιῶ, do|ἐποίησα|ποιῆσαι|ποίησον","λαλῶ, speak|ἐλάλησα|λαλῆσαι|λάλησον","γράφω, write|ἔγραψα|γράψαι|γράψον","διδάσκω, teach|ἐδίδαξα|διδάξαι|δίδαξον")
+};
+
+// Word groups, as in class. day | type | words. Types: s similar, o opposites (two sides split by ~), f one family, k one kind of thing.
+const GROUPS=`
+1|s|ὁ οἶκος=house, ἡ οἰκία=house, household
+1|s|λέγω=say, λαλῶ=speak, φημί=declare
+1|o|ἡ γῆ=earth ~ ὁ οὐρανός=sky, heaven
+1|o|μικρός=small ~ μέγας=great
+1|o|ἀγαθός=good ~ κακός=bad, πονηρός=evil
+1|o|εἰς=into ~ ἐκ=out of
+1|f|ὁ οἶκος=house, κατοικῶ=dwell, οἰκοδομῶ=build, ὁ οἰκοδεσπότης=master of the house
+1|k|ὁ λύκος=wolf, ὁ ὄνος=donkey, τὸ πρόβατον=sheep, τὸ ἀρνίον=lamb, ὁ βοῦς=ox
+2|s|κράζω=cry out, βοῶ=shout
+2|s|λίαν=very, σφόδρα=exceedingly, μάλα=very
+2|o|ἡ ἡμέρα=day ~ ἡ νύξ=night
+2|o|τὸ φῶς=light ~ ἡ σκοτία=darkness
+2|o|ὁ ἥλιος=sun ~ ἡ σελήνη=moon
+2|o|ἀγαπῶ=love ~ μισῶ=hate
+2|f|ἡ ἀγάπη=love, ἀγαπῶ=I love, ἀγαπητός=beloved
+2|f|ὁ κόπος=toil, κοπιῶ=I toil, am weary
+2|k|ἡ τράπεζα=table, ἡ καθέδρα=chair, ἡ κλίνη=bed, ὁ λύχνος=lamp
+3|s|θέλω=want, βούλομαι=want, ἐπιθυμῶ=want very much
+3|s|ὁ κόπος=toil, ὁ πόνος=labour, τὸ ἔργον=work
+3|o|ἐρωτῶ=ask ~ ἀποκρίνομαι=answer
+3|o|πλούσιος=rich ~ πτωχός=poor
+3|o|χαλεπός=hard ~ ῥᾴδιος=easy
+3|f|τὸ ἔργον=work, ἐργάζομαι=I work, ὁ ἐργάτης=worker
+3|f|ἡ δύναμις=power, δύναμαι=I am able, δυνατός=possible, able
+3|f|τὸ ἐρώτημα=question, ἐρωτῶ=I ask, ἐπερωτῶ=I ask
+3|k|σήμερον=today, ἐχθές=yesterday, αὔριον=tomorrow, πρωΐ=early
+4|s|φυλάσσω=guard, τηρῶ=keep, guard
+4|o|εἰσέρχομαι=go in ~ ἐξέρχομαι=go out
+4|o|ἡ ζωή=life ~ ὁ θάνατος=death
+4|o|ἔσω=inside ~ ἔξω=outside
+4|f|κλέπτω=I steal, ὁ κλέπτης=thief
+4|f|τὸ φῶς=light, φωτίζω=I give light
+4|f|τὸ καῦμα=heat, καυματίζω=I scorch
+4|k|ὁ ἀδελφός=brother, ἡ ἀδελφή=sister, ὁ πατήρ=father, ἡ μήτηρ=mother, ὁ υἱός=son
+5|s|ὥσπερ=just as, καθώς=just as, ὡς=as
+5|s|πλέον=more, μᾶλλον=more, rather
+5|o|ταχέως=quickly ~ βραδέως=slowly
+5|o|πάντοτε=always ~ οὐδέποτε=never
+5|f|ἡ ζωή=life, ζῶ=I live, τὸ ζῷον=living thing
+5|f|τὸ πόμα=drink, πίνω=I drink
+5|f|ἡ γραφή=writing, scripture, γράφω=I write
+5|k|τὸ στόμα=mouth, ὁ ὀφθαλμός=eye, ἡ χείρ=hand, ὁ πούς=foot, ἡ κεφαλή=head
+6|s|φωνῶ=call, καλῶ=call
+6|f|ἡ πίστις=faith, πιστεύω=I believe, πιστός=faithful
+6|f|ἡ ἐλπίς=hope, ἐλπίζω=I hope
+6|f|ὁ μαθητής=student, μανθάνω=I learn, ἡ μάθησις=learning, τὸ μάθημα=lesson
+6|f|ὁ διδάσκαλος=teacher, διδάσκω=I teach, ἡ διδαχή=teaching
+6|f|ἡ ὁδός=road, ὁδηγῶ=I guide
+6|k|τίς;=who?, ποῦ;=where?, πῶς;=how?, πόθεν;=from where?
+7|s|βλέπω=see, ὁρῶ=see, θεωρῶ=watch for a long time
+7|o|ζητῶ=look for ~ εὑρίσκω=find
+7|f|ἡ δωρεά=gift, δίδωμι=I give, τὸ δῶρον=gift, δωρεάν=freely
+7|f|ἡ δόξα=glory, δοξάζω=I glorify
+7|f|ὁ ἄγγελος=messenger, ἀπαγγέλλω=I announce, ἀγγέλλω=I announce
+7|f|καθαρός=clean, καθαρίζω=I cleanse
+7|k|ὁ γεωργός=farmer, ὁ ποιμήν=shepherd, ὁ ἐργάτης=worker, ὁ θυρωρός=doorkeeper
+8|s|λογίζομαι=think, reckon, φρονῶ=think
+8|o|ἡ σάρξ=flesh ~ τὸ πνεῦμα=spirit
+8|o|ἀναβαίνω=go up ~ καταβαίνω=go down
+8|f|ἡ ἁμαρτία=sin, ἁμαρτάνω=I sin, ὁ ἁμαρτωλός=sinner
+8|f|ἡ χαρά=joy, χαίρω=I rejoice, συγχαίρω=I congratulate, ἡ χάρις=grace
+8|f|τὸ φρόνημα=mindset, φρονῶ=I think, φρόνιμος=wise
+8|f|ἡ ἄφεσις=forgiveness, ἀφίημι=I forgive
+9|s|διαλέγομαι=converse, λαλῶ=speak
+9|o|ἀνατέλλω=rise (sun) ~ δύνω=set (sun)
+9|f|ἡ μακροθυμία=patience, μακροθυμῶ=I am patient
+9|f|ἡ χρηστότης=kindness, χρηστός=kind
+9|f|ὁ καρπός=fruit, καρποφορῶ=I bear fruit, ἄκαρπος=unfruitful
+9|k|ἡ ἀγάπη=love, ἡ χαρά=joy, ἡ εἰρήνη=peace, ἡ πίστις=faithfulness, ἡ πραΰτης=gentleness
+10|s|ἡ ὀργή=anger, ὁ θυμός=anger
+10|s|ἡ ὀψία=evening, ἡ ἑσπέρα=evening
+10|s|ὁ σπόρος=seed, τὸ σπέρμα=seed, ὁ κόκκος=grain, seed
+10|o|σήμερον=today ~ ἐχθές=yesterday
+10|o|σπείρω=sow ~ θερίζω=harvest
+10|f|σπείρω=I sow, ὁ σπόρος=seed, τὸ σπέρμα=seed
+10|k|ὁ ἀδελφός=brother, τὸ παιδίον=small child, τὸ τέκνον=child, ἡ θυγάτηρ=daughter
+11|s|κάθημαι=sit, καθίζω=sit down
+11|s|διηγοῦμαι=narrate, ἐξηγοῦμαι=explain, narrate
+11|s|ἴσως=perhaps, τάχα=perhaps
+11|o|πολύς=much ~ ὀλίγος=little
+11|k|ὁ ἰχθύς=fish, τὸ γάλα=milk, τὸ μέλι=honey, τὸ σῦκον=fig, ὁ ἄρτος=bread
+12|s|παραγίνομαι=arrive, ἥκω=have come, ἔρχομαι=come
+12|o|ἐκεῖ=there ~ ὧδε=here
+12|o|ἤδη=already ~ οὔπω=not yet
+12|o|ζῶ=live ~ ἀποθνῄσκω=die
+12|f|ἡ κτίσις=creation, κτίζω=I create
+12|f|τὸ ποίημα=thing made, ποιῶ=I make, ὁ ποιητής=maker, poet
+12|f|φανερός=clear, visible, φανερῶ=I reveal, φαίνω=I shine
+13|o|ἀνοίγω=open ~ κλείω=close
+13|o|πρόσκαιρος=temporary ~ αἰώνιος=eternal
+13|f|ἡ μέριμνα=worry, μεριμνῶ=I worry
+13|f|ὁ διωγμός=persecution, διώκω=I pursue
+13|f|ἡ ἐπιθυμία=desire, ἐπιθυμῶ=I desire
+13|k|ἡ πέτρα=rock, ἡ ὁδός=road, ἡ ἄκανθα=thorn, ἡ ῥίζα=root
+14|o|φρόνιμος=wise ~ μωρός=foolish
+14|o|ὁ φίλος=friend ~ ὁ ἐχθρός=enemy
+14|f|ἡ πτῶσις=fall, πίπτω=I fall
+14|f|ὁ θερισμός=harvest, θερίζω=I harvest
+14|f|γινώσκω=I know, ἀναγινώσκω=I read, τὸ γνωστόν=what is known
+14|s|γινώσκω=know, οἶδα=know
+15|s|ὁ λαός=people, ὁ ὄχλος=crowd
+15|s|σκληρός=hard, χαλεπός=hard, difficult
+15|o|ὁ ἀνήρ=man, husband ~ ἡ γυνή=woman, wife
+15|o|ὁ υἱός=son ~ ἡ θυγάτηρ=daughter
+15|o|ὁ πάππος=grandfather ~ ἡ τήθη=grandmother
+15|f|μέγας=great, μείζων=greater, μέγιστος=greatest
+15|f|ἀγαθός=good, ἡ ἀγαθωσύνη=goodness
+16|s|νοσῶ=am ill, κακῶς ἔχω=am unwell
+16|s|ἕνεκα=because of, for the sake of, διά=because of (+ acc.)
+16|o|καλῶς=well ~ κακῶς=badly
+16|f|ὁ σταυρός=cross, σταυρῶ=I crucify
+16|f|εὐλογῶ=I bless, ὁ λόγος=word, λέγω=I say
+`.trim().split("\n").map(l=>{const [d,t,w]=l.split("|"),W=x=>x.trim().split(/, (?=[^,=]*=)/).map(y=>y.split("="));
+ const sides=w.split(" ~ ").map(W);return{d:d-1,t,s:sides,w:sides.flat()}});
+
+const VOC=[[1,"ἄνθρωπος, -ου, ὁ","human being, person"],[1,"γεωργός, -οῦ, ὁ","farmer"],[1,"οἶκος, -ου, ὁ","house"],[1,"ἀγρός, -οῦ, ὁ","field"],[1,"οὐρανός, -οῦ, ὁ","sky, heaven"],[1,"ἥλιος, -ου, ὁ","sun"],[1,"ποταμός, -οῦ, ὁ","river"],[1,"ἄρτος, -ου, ὁ","bread"],[1,"καρπός, -οῦ, ὁ","fruit, produce"],[1,"λίθος, -ου, ὁ","stone"],[1,"θεός, -οῦ, ὁ","god, God"],[1,"εἰμί","I am"],[1,"λάμπω","I shine"],[1,"ῥέω","I flow"],[1,"λαμβάνω","I take, receive"],[1,"ἐσθίω","I eat"],[1,"χαίρω","I rejoice"],[1,"ἔχω","I have"],[1,"βλέπω","I see, look at"],[1,"φιλέω, φιλῶ","I love"],[1,"σκάπτω","I dig"],[1,"αἴρω","I lift, take up"],[1,"φέρω","I carry, bear"],[1,"λέγω","I say, speak"],[1,"ἀγαθός, -ή, -όν","good"],[1,"ἰσχυρός, -ά, -όν","strong"],[1,"μικρός, -ά, -όν","small"],[1,"μέγας, μεγάλη, μέγα","great, large"],[1,"καλός, -ή, -όν","beautiful, good"],[1,"πιστός, -ή, -όν","faithful"],[1,"μέν … δέ","on the one hand … on the other"],[1,"οὖν","therefore, so"],[1,"γάρ","for, because"],[1,"καί","and, also, even"],[1,"ἀλλά","but"],[1,"οὐ / οὐκ","not"],[1,"πόνος, -ου, ὁ","labor, toil, pain"],[1,"βίος, -ου, ὁ","life, livelihood"],[1,"χόρτος, -ου, ὁ","grass, hay"],[1,"χαλεπός, -ή, -όν","hard, difficult"],[1,"ῥᾴδιος, -α, -ον","easy"],[1,"καθίζω","I sit, sit down"],[1,"μένω","I remain, stay"],[1,"ἐκβαίνω","I go out"],[1,"περιπατέω, -ῶ","I walk, walk around"],[1,"εὑρίσκω","I find"],[1,"ἡσυχάζω","I rest, am quiet"],[1,"ἀκούω","I hear"],[1,"ποιέω, -ῶ","I make, do"],[1,"εὐχαριστέω, -ῶ","I give thanks"],[1,"ἐν (+ dat.)","in, at"],[1,"ἐκ / ἐξ (+ gen.)","out of, from"],[1,"πρός (+ acc.)","toward, to"],[1,"σήμερον","today"],[1,"νῦν","now"],[1,"ἔπειτα","then, next"],[1,"ἀληθῶς","truly"],[1,"ὅτε","when (temporal)"],[1,"ὅτι","because, that"],[1,"οὐδέ","and not, nor, neither"],[2,"κῆπος, -ου, ὁ","garden"],[2,"κλάδος, -ου, ὁ","branch"],[2,"ὄνος, -ου, ὁ","donkey"],[2,"λύκος, -ου, ὁ","wolf"],[2,"λάχανον, -ου, τό","vegetable, herb"],[2,"δένδρον, -ου, τό","tree"],[2,"δρέπανον, -ου, τό","sickle"],[2,"πρόβατον, -ου, τό","sheep"],[2,"ἀρνίον, -ου, τό","lamb"],[2,"θηρίον, -ου, τό","wild beast"],[2,"ζῷον, -ου, τό","living creature, animal"],[2,"τέκνον, -ου, τό","child, offspring"],[2,"βοῦς, βοός, ὁ","ox"],[2,"φυτεύω","I plant"],[2,"θερίζω","I harvest, reap"],[2,"πίνω","I drink"],[2,"τρέχω","I run"],[2,"φυλάσσω","I guard, watch over"],[2,"ἐπί (+ dat.)","on, upon"],[2,"ἐγγύς (+ gen.)","near"],[2,"πέραν (+ gen.)","across, beyond"],[2,"ταχέως","quickly"],[2,"ἡμέρα, -ας, ἡ","day"],[2,"φωνή, -ῆς, ἡ","voice, sound"],[2,"ῥάβδος, -ου, ἡ","rod, staff"],[2,"κύριος, -ου, ὁ","lord, master"],[2,"πονηρός, -ά, -όν","evil, wicked"],[2,"δίκαιος, -α, -ον","righteous, just"],[2,"αὐτός, -ή, -ό","he, she, it; him/her/it"],[2,"θέλω","I wish, want"],[2,"μέλλω","I am about to"],[2,"ἁρπάζω","I seize, snatch"],[2,"σῴζω","I save, rescue"],[2,"καταλείπω","I leave behind, abandon"],[2,"φεύγω","I flee"],[2,"κράζω","I cry out, shout"],[2,"βάλλω","I throw"],[2,"διώκω","I pursue, chase"],[2,"καλέω, -ῶ","I call"],[2,"γινώσκω","I know, recognize"],[2,"ἀκολουθέω, -ῶ","I follow"],[2,"ἄγω","I lead, bring"],[2,"ὑπάγω","I go away, depart"],[2,"εἰς (+ acc.)","into, to"],[2,"ἀπό (+ gen.)","from, away from"],[2,"ὑπό (+ dat.)","under"],[2,"ἔξω (+ gen.)","outside"],[2,"ἰδού","behold! look!"],[2,"εὐθύς","immediately"],[2,"πάλιν","again"],[2,"τέλος","finally, in the end"],[3,"ὀψία, -ας, ἡ","evening"],[3,"σελήνη, -ης, ἡ","moon"],[3,"θύρα, -ας, ἡ","door"],[3,"τράπεζα, -ης, ἡ","table"],[3,"καθέδρα, -ας, ἡ","chair, seat"],[3,"κλίνη, -ης, ἡ","bed, couch"],[3,"σκοτία, -ας, ἡ","darkness"],[3,"ὁδός, -οῦ, ἡ","road, way"],[3,"λύχνος, -ου, ὁ","lamp"],[3,"ὦμος, -ου, ὁ","shoulder"],[3,"χρόνος, -ου, ὁ","time"],[3,"φῶς, φωτός, τό","light"],[3,"νύξ, νυκτός, ἡ","night"],[3,"μακρός, -ά, -όν","long"],[3,"μόνος, -η, -ον","alone, only"],[3,"ὅλος, -η, -ον","whole, entire"],[3,"κοπιάω, -ῶ","I labor, am weary"],[3,"καθεύδω","I sleep"],[3,"ἀνατέλλω","I rise (of sun/moon)"],[3,"ἥκω","I have come, arrive"],[3,"ἀνοίγω","I open"],[3,"ζητέω, -ῶ","I seek, look for"],[3,"ἅπτω","I kindle, light"],[3,"καλῶς","well, beautifully"],[3,"ἔτι","still, yet"],[3,"οὐκέτι","no longer"],[3,"σφόδρα","very, exceedingly"],[3,"ὕπνος, -ου, ὁ","sleep"],[3,"φόβος, -ου, ὁ","fear"],[3,"εἰρήνη, -ης, ἡ","peace"],[3,"καρδία, -ας, ἡ","heart"],[3,"ὀφθαλμός, -οῦ, ὁ","eye"],[3,"πρῶτος, -η, -ον","first"],[3,"δεύτερος, -α, -ον","second"],[3,"τρίτος, -η, -ον","third"],[3,"πολύς, πολλή, πολύ","much, many"],[3,"πᾶς, πᾶσα, πᾶν","all, every"],[3,"δυνατός, -ή, -όν","possible, able"],[3,"ἐγώ, ἡμεῖς","I, we"],[3,"σύ","you (singular)"],[3,"τίς; τί;","who? what?"],[3,"στενάζω","I groan, sigh"],[3,"διαβαίνω","I cross over"],[3,"μανθάνω","I learn, understand"],[3,"θαυμάζω","I marvel, am amazed"],[3,"ἐγείρω","I raise, wake up"],[3,"πίπτω","I fall"],[3,"πανταχοῦ","everywhere"],[3,"ἔσω","inside, within"],[3,"ἐξαίφνης","suddenly"],[3,"ποῦ;","where?"],[3,"ὡς","as, like"],[3,"οὐχί / οὐχ","not (οὐχ before a rough breathing)"],[3,"δύο","two"],[3,"ἀληθής, -ές","true"],[4,"σῶμα, -ατος, τό","body"],[4,"ὕδωρ, ὕδατος, τό","water"],[4,"ὄνομα, -ατος, τό","name"],[4,"κώμη, -ης, ἡ","village"],[4,"οἰκία, -ας, ἡ","house, household"],[4,"φίλος, -ου, ὁ","friend"],[4,"ἔρχομαι","I come, go"],[4,"λούω","I wash, bathe"],[4,"πορεύομαι","I go, travel"],[4,"κατοικέω, -ῶ","I dwell, inhabit"],[4,"ἐργάζομαι","I work"],[4,"ἀσπάζομαι","I greet"],[4,"καταφιλέω, -ῶ","I kiss"],[4,"ἀποκρίνομαι","I answer, reply"],[4,"ἀγαπάω, -ῶ","I love"],[4,"βούλομαι","I want, wish"],[4,"μεριμνάω, -ῶ","I worry, am anxious"],[4,"πάρειμι","I am present, am here"],[4,"βοηθέω, -ῶ","I help"],[4,"δύναμαι","I am able, can"],[4,"ἀπέρχομαι","I depart, go away"],[4,"γίνομαι","I become, happen"],[4,"Γαλιλαῖος, -α, -ον","Galilean"],[4,"ἀμφότεροι, -αι, -α","both"],[4,"πρωΐ","early, in the morning"],[4,"πῶς","how?"],[4,"ὧδε","here"],[4,"ἤδη","already, now"],[4,"κἀγώ","and I (= καὶ ἐγώ)"],[4,"διά","through; because of"],[4,"μετά","with; after"],[4,"περί","about, concerning; around"],[4,"ναί","yes"],[4,"ἆρα","(introduces yes/no question)"],[4,"οὕτω(ς)","thus, so, in this way"],[4,"μή","not (with imperatives & subjunctive)"],[4,"χαρά, -ᾶς, ἡ","joy"],[4,"γυνή, γυναικός, ἡ","woman, wife"],[4,"πήρα, -ας, ἡ","bag, knapsack"],[4,"ἔργον, -ου, τό","work, task, deed"],[4,"γῆ, γῆς, ἡ","earth, land, soil"],[4,"σκιά, -ᾶς, ἡ","shade, shadow"],[4,"δοῦλος, -ου, ὁ","slave, servant"],[4,"καῦμα, -ατος, τό","heat, scorching heat"],[4,"τόπος, -ου, ὁ","place"],[4,"πηγή, -ῆς, ἡ","spring, well, fountain"],[4,"ὑδρία, -ας, ἡ","water jar"],[4,"λαλέω, -ῶ","I speak, talk"],[4,"ἀναπαύομαι","I rest, take rest"],[4,"δέχομαι","I receive, welcome"],[4,"παρέχω","I provide, supply"],[4,"καυματίζω","I scorch, burn with heat"],[4,"πεινάω, -ῶ","I am hungry"],[4,"διψάω, -ῶ","I am thirsty"],[4,"ἀντλέω, -ῶ","I draw (water)"],[4,"ἄλλος, -η, -ο","other, another"],[4,"πλούσιος, -α, -ον","rich, wealthy"],[4,"πτωχός, -ή, -όν","poor"],[4,"ἕτερος, -α, -ον","other, different"],[4,"ἴδιος, -α, -ον","one's own"],[4,"μέσος, -η, -ον","middle, in the middle of"],[4,"καθαρός, -ά, -όν","clean, pure"],[4,"εἶτα","then, next"],[4,"ὅπου","where (relative)"],[4,"οὗτος, αὕτη, τοῦτο","this"],[4,"διὰ τοῦτο","because of this, therefore"],[4,"καθ᾽ ἡμέραν","every day, daily"],[5,"βρῶμα, -ατος, τό","food"],[5,"πόμα, -ατος, τό","drink, beverage"],[5,"πνεῦμα, -ατος, τό","spirit, breath, wind"],[5,"ζωή, -ῆς, ἡ","life"],[5,"θέλημα, -ατος, τό","will, purpose"],[5,"ῥῆμα, -ατος, τό","word, saying"],[5,"στόμα, -ατος, τό","mouth"],[5,"υἱός, -οῦ, ὁ","son"],[5,"ἀλήθεια, -ας, ἡ","truth"],[5,"δίδωμι","I give"],[5,"συνίημι","I understand"],[5,"προσκυνέω","I worship, bow before"],[5,"πιστεύω","I believe, trust"],[5,"ζάω","I live"],[5,"ἀποθνῄσκω","I die"],[5,"ἐρωτάω","I ask, inquire"],[5,"σημαίνω","I mean, signify"],[5,"σιγάω","I am silent, keep quiet"],[5,"ταράσσω","I trouble, stir up"],[5,"γελάω","I laugh"],[5,"χριστιανός, -οῦ, ὁ","Christian"],[5,"ὅστις, ἥτις, ὅ τι","whoever, whichever"],[5,"ἀλλήλων (recip.)","one another, each other"],[5,"ἵνα","in order that, so that"],[5,"ὅταν","whenever, when"],[5,"οὕτως","thus, in this way"],[5,"μᾶλλον","more, rather"],[5,"βραδέως","slowly"],[5,"ἀκριβῶς","accurately, exactly"],[5,"πάντοτε","always, at all times"],[5,"ψυχή, -ῆς, ἡ","soul, life"],[5,"πατήρ, πατρός, ὁ","father"],[5,"ἄμπελος, -ου, ἡ","vine"],[5,"κλῆμα, -ατος, τό","branch (of vine)"],[5,"γραφή, -ῆς, ἡ","scripture, writing"],[5,"δύναμις, -εως, ἡ","power, strength, miracle"],[5,"πῦρ, πυρός, τό","fire"],[5,"τίθημι","I place, put"],[5,"ἀφίημι","I forgive, let go, leave"],[5,"φημί","say, declare"],[5,"διδάσκω","I teach"],[5,"ἀρέσκω","I please (+ dat.)"],[5,"διαλέγομαι","I converse, discuss"],[5,"αὐξάνω","I grow, increase"],[5,"ἐκκόπτω","I cut off"],[5,"καθαίρω","I prune, cleanse"],[5,"οἶδα","I know"],[5,"ἀληθινός, -ή, -όν","true, genuine, real"],[5,"ὅς, ἥ, ὅ","who, which, that (relative pronoun)"],[5,"οὐδείς, οὐδεμία, οὐδέν","no one, nothing, none"],[5,"ἐμός, -ή, -όν","my, mine (emphatic)"],[5,"ἐκεῖνος, -η, -ο","that one, that (demonstrative)"],[5,"ἐάν","if (+ subjunctive)"],[5,"χωρίς","without, apart from (+ genitive)"],[5,"πλέον","more (comparative adverb)"],[5,"ὀρθῶς","rightly, correctly"],[5,"οὐδέποτε","never"],[5,"ἤ","or; than (in comparisons)"],[6,"ἀδελφός, -οῦ, ὁ","brother"],[6,"ἀδελφή, -ῆς, ἡ","sister"],[6,"ἐντολή, -ῆς, ἡ","commandment"],[6,"ψεύστης, -ου, ὁ","liar"],[6,"μισθωτός, -οῦ, ὁ","hired man, hireling"],[6,"αὐλή, -ῆς, ἡ","courtyard, sheepfold"],[6,"ἐξουσία, -ας, ἡ","authority, right"],[6,"χρῆμα, -ατος, τό","money, possessions"],[6,"αἷμα, -ατος, τό","blood"],[6,"ἀνάστασις, -εως, ἡ","resurrection"],[6,"καιρός, -οῦ, ὁ","time, season"],[6,"ποιμήν, -ένος, ὁ","shepherd"],[6,"ἡγέομαι","I consider, regard (as) (+2 acc.)"],[6,"μισέω","I hate"],[6,"θεωρέω","I look at, behold"],[6,"σκορπίζω","I scatter"],[6,"μέλει","it matters to, it is a concern to (+ dat.)"],[6,"ἀναβαίνω","I go up, climb up"],[6,"ἀποκτείνω","I kill"],[6,"τέλειος, -α, -ον","perfect, complete"],[6,"περισσός, -ή, -όν","abundant, exceeding"],[6,"μείζων, -ον","greater (comparative of μέγας)"],[6,"ἑαυτοῦ, -ῆς, -οῦ","himself, herself, itself (reflexive pronoun)"],[6,"καθώς","just as, as"],[6,"λίαν","very, exceedingly"],[6,"εἰ","if"],[6,"οὐχ","not (used before rough breathing)"],[6,"κλέπτης, -ου, ὁ","thief"],[6,"λῃστής, -οῦ, ὁ","robber"],[6,"θυρωρός, -οῦ, ὁ","doorkeeper, gatekeeper"],[6,"κοινωνία, -ας, ἡ","fellowship, communion, sharing"],[6,"κόσμος, -ου, ὁ","world, cosmos"],[6,"εἰσάγω","I lead in, bring in"],[6,"ἐξάγω","I lead out, bring out"],[6,"εἰσέρχομαι","I enter, go in"],[6,"ἐξέρχομαι","I go out, come out"],[6,"κλέπτω","I steal"],[6,"θύω","I slaughter, sacrifice, kill"],[6,"φωνέω","I call, summon"],[6,"φαίνω","I shine; to appear"],[6,"φωτίζω","I give light, illumine"],[6,"καθαρίζω","I cleanse, make clean"],[6,"θαυμαστός, -ή, -όν","wonderful, marvelous"],[6,"ἔμπροσθεν","before, in front of (+gen.)"],[7,"ἅγιος, -α, -ον","holy, sacred, set apart"],[7,"παράκλητος, -ου, ὁ","helper, advocate, Paraclete"],[7,"μαθητής, -οῦ, ὁ","disciple, student, follower"],[7,"ἁμαρτία, -ας, ἡ","sin, wrongdoing, failure"],[7,"πέμπω","I send"],[7,"δοξάζω","I glorify, honor, praise"],[7,"μαρτυρέω, -ῶ","I testify, bear witness"],[7,"ὁδηγέω, -ῶ","I guide, lead, direct"],[7,"ὁμολογέω, -ῶ","I confess, acknowledge, declare"],[7,"ἐλέγχω","I convict, reprove, expose"],[7,"αἰτέω, -ῶ","I ask, request, demand"],[7,"κρούω","I knock"],[7,"δεῖ","it is necessary, one must"],[7,"ἄξιος, -α, -ον","worthy, deserving"],[7,"ξένος, -ου, ὁ","stranger, foreigner, guest"],[7,"αἰών, -ῶνος, ὁ","age, era, eternity"],[7,"χάρις, χάριτος, ἡ","grace, favor, gift"],[7,"χείρ, χειρός, ἡ","hand"],[7,"ἀνήρ, ἀνδρός, ὁ","man, husband"],[7,"ἐλπίς, ἐλπίδος, ἡ","hope, expectation"],[7,"ἀπαγγέλλω","I announce, report, proclaim"],[7,"ἐλπίζω","I hope, expect, trust"],[7,"μνημονεύω","I remember, keep in mind"],[7,"φοβέομαι, -οῦμαι","I fear, am afraid, reverence"],[7,"ἀνίστημι","I rise, stand up, raise up"],[7,"κενός, -ή, -όν","empty, vain, without result"],[7,"σπουδαῖος, -α, -ον","diligent, eager, earnest"],[7,"δωρεάν","freely, as a gift, without cost"],[8,"σάρξ, σαρκός, ἡ","flesh, human nature, bodily existence"],[8,"θάνατος, -ου, ὁ","death"],[8,"ἐπιθυμία, -ας, ἡ","desire, craving, lust"],[8,"φρόνημα, -ατος, τό","mindset, way of thinking"],[8,"κακός, -ή, -όν","bad, evil, harmful, wrong"],[8,"ἀδικία, -ας, ἡ","injustice, unrighteousness, wrongdoing"],[8,"ἄφεσις, -εως, ἡ","forgiveness, release, pardon"],[8,"ἀπόστολος, -ου, ὁ","apostle, messenger, sent one"],[8,"Ἀββᾶ","Abba, Father (Aramaic term of address)"],[8,"κληρονόμος, -ου, ὁ","heir, inheritor"],[8,"λογίζομαι","I reckon, consider, think, count"],[8,"ἀντίκειμαι","I oppose, am opposed to, am hostile to"],[8,"ὑπομένω","I endure, persevere, remain under"],[8,"ἄνεμος, -ου, ὁ","wind"],[8,"ἀγάπη, -ης, ἡ","love (selfless, unconditional)"],[8,"πίστις, πίστεως, ἡ","faith, trust, faithfulness, belief"],[8,"πραΰτης, -ητος, ἡ","gentleness, meekness, humility"],[8,"χρηστότης, -ητος, ἡ","kindness, goodness, generosity"],[8,"ἀγαθωσύνη, -ης, ἡ","goodness, moral excellence, virtue"],[8,"μακροθυμία, -ας, ἡ","patience, long-suffering, forbearance"],[8,"ἐγκράτεια, -ας, ἡ","self-control, temperance, mastery over oneself"],[8,"θυγάτηρ, θυγατρός, ἡ","daughter"],[8,"κεφαλή, -ῆς, ἡ","head"],[8,"ἁμαρτωλός, -οῦ, ὁ","sinner, one who sins"],[8,"μαθήτρια, -ας, ἡ","female disciple, woman follower"],[8,"πολλάκις","often, many times, frequently"],[8,"καίπερ","although, even though, though"],[8,"ἕνεκα / ἕνεκεν (+ gen.)","for the sake of, because of, on account of"],[9,"ἑσπέρα, -ας, ἡ","evening"],[9,"θάλασσα, -ης, ἡ","sea, lake"],[9,"μήτηρ, μητρός, ἡ","mother"],[9,"δεῖπνον, -ου, τό","dinner, supper"],[9,"πρόσωπον, -ου, τό","face, appearance"],[9,"ποῦς, ποδός, ὁ","foot"],[9,"ἔτος, -ους, τό","year"],[9,"σῖτος, -ου, ὁ","grain, wheat"],[9,"ἐργάτης, -ου, ὁ","worker, laborer"],[9,"σπόρος, -ου, ὁ","seed, sowing"],[9,"σπέρμα, -ατος, τό","seed, offspring"],[9,"παιδίον, -ου, τό","small child, little one"],[9,"κίνδυνος, -ου, ὁ","danger, peril"],[9,"ὀργή, -ῆς, ἡ","anger, wrath"],[9,"θυμός, -οῦ, ὁ","anger, wrath, passion"],[9,"τύπος, -ου, ὁ","mark, impression, pattern"],[9,"νίπτω","I wash (hands, feet, face)"],[9,"ἑτοιμάζω","I prepare, make ready"],[9,"προσέρχομαι","I come to, approach"],[9,"κάθημαι","I sit, sit down"],[9,"σπείρω","I sow (seed)"],[9,"δρέπω","I pluck, harvest (with a sickle)"],[9,"πληθύνω","I multiply, increase"],[9,"παίζω","I play, joke"],[9,"βοάω, -ῶ","I cry out, shout"],[9,"διηγέομαι","I narrate, tell, describe"],[9,"δάκνω","I bite"],[9,"τύπτω","I strike, hit, beat"],[9,"μακροθυμέω, -ῶ","I am patient, endure long"],[9,"κρατέω, -ῶ","I hold, control, grasp"],[9,"νέος, -α, -ον","young, new"],[9,"πραΰς, πραεῖα, πραΰ","gentle, meek"],[9,"χρηστός, -ή, -όν","kind, good, pleasant"],[9,"δέκα (indecl.)","ten"],[9,"πέντε (indecl.)","five"],[9,"ἑπτά (indecl.)","seven"],[9,"ὅμως","yet, nevertheless, still"],[9,"ὁ ἰχθύς","fish"],[9,"ἡ ἐλαία","olive, olive tree"],[9,"τὸ σῦκον","fig"],[9,"ἡ σταφυλή","bunch of grapes"],[9,"τὸ γάλα","milk"],[9,"ὁ οἶνος","wine"],[9,"τὸ ἔλαιον","olive oil"],[9,"τὸ μέλι","honey"],[9,"τὸ ποτήριον","cup"],[9,"ὁ κόπος","toil, hard work"],[9,"προσεύχομαι","I pray"],[9,"εὐλογέω","I bless"],[9,"κλάω","I break (bread)"],[9,"μεταδίδωμι","I share, give a share"],[9,"γεύομαι","I taste"],[9,"ἐξηγέομαι","I explain, narrate"],[9,"ὀλίγος","little, few"],[9,"ἕκαστος","each, each one"],[9,"ἴσως","perhaps, probably"],[9,"τάχα","perhaps, maybe"],[10,"τὸ ἄριστον","breakfast, the morning meal"],[10,"ἡ γαλήνη","calm, tranquility, stillness (of the sea)"],[10,"ὁ ἀλέκτωρ","rooster, cock"],[10,"ἡ θύρις","window"],[10,"τὸ γνωστόν","that which is known, knowledge"],[10,"ἡ κτίσις","creation (< κτίζω, to create)"],[10,"τὸ ποίημα","work, creation, what is made"],[10,"ὁ ποιητής","maker, creator, poet"],[10,"ὁ ὄχλος","crowd, multitude"],[10,"τὸ πλοῖον","boat, ship"],[10,"ἡ παραβολή","parable, comparison"],[10,"ἡ πέτρα","rock, bedrock"],[10,"ἡ ῥίζα","root"],[10,"ἡ ἄκανθα","thorn, thornbush"],[10,"ἡ θλῖψις","tribulation, affliction, persecution"],[10,"ὁ πλοῦτος","wealth, riches"],[10,"ἡ μέριμνα","worry, anxiety, care"],[10,"ἁμαρτάνω","I sin, I miss the mark"],[10,"παραγίνομαι, παρεγένοντο","I come, I arrive, I appear"],[10,"ἐπανέρχομαι, ἐπανῆλθον","I return, I come back"],[10,"συμπνίγω","I choke, I crowd out, I strangle"],[10,"ἐπιτίθημι","I place upon, I lay on"],[10,"φανερόω","I reveal, I manifest, I make known"],[10,"ἀγαπητός","beloved, dear"],[10,"φανερός","evident, manifest, clear"],[10,"πρόσκαιρος","temporary, for a season"],[10,"ἀεί","always, ever, continually"],[10,"τριάκοντα","thirty"],[10,"ἑξήκοντα","sixty"],[10,"ἑκατόν","a hundred, one hundred"],[10,"τὸ μυστήριον","mystery, secret"],[10,"ἡ βασιλεία","kingdom, reign"],[10,"τὸ οὖς (ὦτα)","ear (pl. ears)"],[10,"κλείω","I close, shut"],[10,"ἐπιστρέφω","I turn back, return"],[10,"μακάριος","blessed, happy"],[10,"ἐπιθυμέω","I desire, long for"],[10,"ὁ σατανᾶς","Satan"],[10,"ὁ διάβολος","the devil, slanderer"],[10,"ὁ νοῦς","mind, understanding"],[10,"τηρέω","I keep, guard"],[10,"ὁ διωγμός","persecution"],[10,"σκανδαλίζω","I cause to stumble"],[10,"ἐξανατέλλω","I spring up"],[10,"ξηραίνω","I dry up, wither"],[10,"ἡ ἀπάτη","deceit, deception"],[10,"ἡ ἡδονή","pleasure"],[10,"ἄκαρπος","unfruitful"],[10,"καρποφορέω","I bear fruit"],[10,"παραδέχομαι","I welcome, accept"],[11,"φρόνιμος, -η, -ον","wise, sensible, prudent"],[11,"μωρός, -ά, -όν","foolish, stupid"],[11,"ἡ βροχή, -ῆς","rain"],[11,"τὸ βάθος, -ους","depth"],[11,"ὁ θεμέλιος, -ου","foundation"],[11,"ἡ ἄμμος, -ου","sand"],[11,"ἡ πτῶσις, -εως","fall, ruin, collapse"],[11,"ὁ κόκκος, -ου","grain, kernel, seed"],[11,"ὁ στάχυς, -υος","ear of grain, head of wheat"],[11,"ὁ θερισμός, -οῦ","harvest, reaping"],[11,"τὸ σίναπι, -εως","mustard (plant or seed)"],[11,"τὸ ζιζάνιον, -ου","darnel, tares (a weed resembling wheat)"],[11,"ὁ ἐχθρός, -οῦ","enemy, foe"],[11,"ἡ ἀνομία, -ας","lawlessness, iniquity, violation of the law"],[11,"ἡ συντέλεια, -ας","completion, consummation, end of the age"],[11,"τὸ σκάνδαλον, -ου","stumbling block, offense, cause of sin"],[11,"ἡ κάμινος, -ου","furnace, oven"],[11,"ὁ ἄγγελος, -ου","angel, messenger"],[11,"ὁ οἰκοδεσπότης, -ου","master of the house, householder"],[11,"ἡ ἀποθήκη, -ης","storehouse, barn, granary"],[11,"βλαστάω","I sprout, to bud, to grow"],[11,"ἐκβάλλω","I cast out, throw out, drive out"],[11,"αὐτόματος, -η, -ον","by itself, spontaneously, of its own accord"],[11,"πλήρης, -ες","full, filled, complete"],[11,"ἅμα","together with, at the same time"],[11,"ἡ λιμός, -οῦ","famine, hunger"],[11,"ὁ χοῖρος, -ου","pig, swine"],[11,"ὁ μόσχος, -ου","calf, young bull"],[11,"ἡ στολή, -ῆς","robe, long garment"],[11,"ὁ μίσθιος, -ου","hired servant, day laborer"],[11,"ὁ ἀμπελών, -ῶνος","vineyard"],[11,"ἡ χώρα, -ας","region, country, land"],[11,"ὁ ἔριφος, -ου","young goat, kid"],[11,"μετανοέω","I repent, change one's mind"],[11,"βόσκω","I feed, tend (animals)"],[11,"εὐφραίνω","I gladden; (mid.) to rejoice"],[11,"ἐλεέω","I have mercy, show compassion"],[11,"ἐπιλανθάνομαι","I forget"],[11,"νεώτερος, -α, -ον","younger (comparative of νέος)"],[0,"ἐχθές","yesterday"],[0,"αὔριον","tomorrow"],[0,"ἐκεῖ","there"],[0,"οὔπω","not yet"],[0,"ἐνίοτε","sometimes"],[0,"ὑπό (+ gen.)","by (with a passive verb)"],[0,"παύομαι","I stop"],[0,"σπουδάζω","I am eager, I study earnestly"],[0,"συγχαίρω","I congratulate, rejoice with"],[0,"διδάσκαλος, -ου, ὁ","teacher"],[0,"ἐρώτημα, -ατος, τό","question"],[0,"ὄρυζα, -ης, ἡ","rice"],[0,"ᾠόν, -οῦ, τό","egg"],[0,"βιβλίον, -ου, τό","book, scroll"],[0,"κάλαμος, -ου, ὁ","reed pen"],[0,"γλῶσσα, -ης, ἡ","tongue, language"],[0,"ἑλληνιστί","in Greek"],[0,"μέμνημαι","I remember"],[0,"δύνω","I set (of the sun)"],[0,"νοσέω, -ῶ","I am ill"],[0,"πάππος, -ου, ὁ","grandfather"],[0,"τήθη, -ης, ἡ","grandmother"],[0,"μετοχή, -ῆς, ἡ","participle"],[0,"λοιπός, -ή, -όν","remaining, the rest"],[0,"σκληρός, -ά, -όν","hard"],[0,"ἐρωτῶ ἐρώτημα","I ask a question"],[0,"γάμος, -ου, ὁ","wedding"],[0,"μετρίως ἔχω","I am so-so"],[0,"στρέφω","I turn"],[0,"τιμάω, -ῶ","I honour"]];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),BIB="https://biblos-mu.vercel.app/";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const G=s=>`<span class="g" lang="grc">${esc(s)}</span>`;
+const isG=s=>/[\u0370-\u03ff\u1f00-\u1fff]/.test(s);
+// wraps only the Greek runs of a mixed sentence
+const mix=s=>esc(s).replace(/-?[\u0370-\u03ff\u1f00-\u1fff][\u0370-\u03ff\u1f00-\u1fff᾽-]*(?:\s[\u0370-\u03ff\u1f00-\u1fff᾽]+)*/g,m=>`<span class="g" lang="grc">${m}</span>`);
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+
+// saved progress, on this device only
+let S={box:{},done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("greek-harvest")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("greek-harvest",JSON.stringify(S))}catch(e){}};
+const dayNo=()=>{const n=new Date;return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,11,26))/864e5)};
+const dateOf=i=>new Date(2026,11,26+i).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const STEPS=[["w","Words","14 flashcards, then 6 word groups","6 min"],["g","Grammar","Read the rule, then 10 quick forms","5 min"],["r","Read in Biblos","","8 min"],["b","Build sentences","9 sentences, some said another way","7 min"],["s","Speak aloud","Answer in Greek and retell the story","4 min"]];
+const cnt=i=>Object.keys(S.done[i]||{}).length;
+let cur=Math.min(15,Math.max(0,dayNo()));
+if(cnt(cur)==5||dayNo()>15){const f=DAYS.findIndex((_,i)=>cnt(i)<5);if(f>=0)cur=f}
+
+function field(){
+ let h=`<circle cx="348" cy="30" r="17" fill="#ffd95c"/><path d="M0 108Q90 84 200 98T400 90V130H0Z" fill="light-dark(#b98a35,#5d4720)"/><path d="M0 119Q120 106 230 116T400 110V130H0Z" fill="light-dark(#8a5a2b,#4a321b)"/>`;
+ DAYS.forEach((d,i)=>{const n=cnt(i),x=16+i*24.5,H=[10,26,40,53,65,77][n],y=118-H,c=n==5?"#ffcf4a":"#b7dd7a";
+  h+=`<g data-d="${i}" role="button" tabindex="0" aria-label="Day ${i+1}, ${n} of 5 steps done"><rect x="${x-12}" y="28" width="24" height="102" fill="transparent"/>${i==cur?`<path d="M${x-6} 121h12l-6-7z" fill="#fff"/>`:""}<path d="M${x} 118Q${x+2} ${y+H/2} ${x} ${y}" stroke="${c}" stroke-width="2.6" fill="none"/>`;
+  if(n>0)h+=`<path d="M${x} ${112}q-9 -4 -9 -13q8 3 9 13M${x} ${106}q8 -4 8 -12q-8 3 -8 12" fill="${c}"/>`;
+  if(n>=3)for(let k=0;k<n+1;k++)h+=`<ellipse cx="${x+(k%2?3.4:-3.4)}" cy="${y+k*3.8}" rx="2.5" ry="4.4" transform="rotate(${k%2?24:-24} ${x+(k%2?3.4:-3.4)} ${y+k*3.8})" fill="${c}"/>`;
+  h+="</g>"});
+ $("field").innerHTML=h;
+}
+const pickDay=e=>{const g=e.target.closest("[data-d]");if(g){cur=+g.dataset.d;show("today")}};
+$("field").onclick=pickDay;$("field").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();pickDay(e)}};
+
+const REL={s:"=",o:"⇔",f:"·",k:"·"};
+const groupHTML=g=>`<div class="grp">${g.s.map(d=>d.map(w=>`<span><span class="g" lang="grc">${esc(w[0])}</span> <i>${esc(w[1])}</i></span>`).join(`<b>${g.t=="o"?"/":REL[g.t]}</b>`)).join("<b>⇔</b>")}</div>`;
+let view="today";
+const where=d=>`Biblos: Βίβλος Stories, ${d.u}, ${d.read}`;
+const VIEWS={
+today(){const d=DAYS[cur],D=S.done[cur]||{},nx=STEPS.find(s=>!D[s[0]]),left=-dayNo();
+ const tot=DAYS.reduce((a,_,i)=>a+cnt(i),0);
+ return `<div class="day"><button data-a="prev" aria-label="Previous day" ${cur?"":"disabled"}>‹</button><div><span>Day ${cur+1} of 16, ${dateOf(cur)}${cur==dayNo()?" (today)":""}</span><h2>${mix(d.t)}</h2></div><button data-a="next" aria-label="Next day" ${cur<15?"":"disabled"}>›</button></div>
+ ${nx?`<button class="go" data-s="${nx[0]}">${Object.keys(D).length?"Continue":"Start"}: ${nx[1].toLowerCase().replace("biblos","Biblos")}</button>`:`<div class="msg ok"><b>This stalk is ripe.</b> ${cur<15?"The next day is ready when you are.":"You have finished the plan."}</div>`}
+ <div class="steps">${STEPS.map(s=>`<button class="step ${D[s[0]]?"done":""}" data-s="${s[0]}"><span class="tick">${D[s[0]]?"✓":""}</span><span><b>${s[1]}</b><span class="dim">${s[0]=="r"?esc(d.read):s[2]}</span></span><i>${s[3]}</i></button>`).join("")}</div>
+ <p class="dim">${tot} of 80 steps done. Missed a day? Tap any stalk to go back to it.</p>`},
+grammar(){return `<h2>Grammar</h2><p class="dim">Tap a topic for the rule, the forms and its place in Biblos.</p><div class="pick">${DAYS.map((d,i)=>`<button data-gr="${i}"><b>${mix(d.t)}</b><span class="dim">${esc(d.gram)}</span></button>`).join("")}</div>`},
+play(){return `<h2>Practise</h2><p class="dim">Choose a topic, then a game.</p><label class="dim" for="tp">Topic</label><select id="tp"><option value="-1">All topics mixed</option>${DAYS.map((d,i)=>`<option value="${i}" ${i==cur?"selected":""}>${i+1}. ${esc(d.t)}</option>`).join("")}</select>
+ <div class="pick">${[["m","Match pairs","Greek words with their meanings"],["g","Word groups","Similar, opposite and related words, odd one out"],["f","Quick forms","Pick the right ending, 10 questions"],["b","Build sentences","Put Greek pieces together"],["s","Speak aloud","Answer a question in Greek, then compare"],["r","Retell the stories","Tell a story from a few cue words"]].map(x=>`<button data-p="${x[0]}"><b>${x[1]}</b><span class="dim">${x[2]}</span></button>`).join("")}</div>`},
+words(){const o=[["g","Similar, opposite and related"],["0","Class notes"],...Array.from({length:11},(_,i)=>[i+1,"Chapter "+(i+1)])],c=S.wc??DAYS[cur].ch[0],l=VOC.filter(v=>v[0]==c),k=l.filter(v=>(S.box[v[1]]||[0])[0]>2).length,sel=`<h2>Words</h2><label class="dim" for="wc">Word list</label><select id="wc">${o.map(x=>`<option value="${x[0]}" ${x[0]==c?"selected":""}>${x[1]}</option>`).join("")}</select>`;
+ if(c=="g")return sel+`<button class="go" style="margin-top:12px" data-wg="1">Practise word groups</button>`+[["s","Similar words"],["o","Opposites"],["f","Word families"],["k","Words that go together"]].map(([t,h])=>`<h3>${h}</h3><ul class="gl">${GROUPS.filter(g=>g.t==t).map(g=>`<li>${groupHTML(g)}</li>`).join("")}</ul>`).join("");
+ return sel+` <p class="dim">${l.length} words, ${k} well known.</p><button class="go" data-w="${c}">Practise these words</button><ul class="wl">${l.map(v=>`<li><span class="g" lang="grc">${esc(v[1])}</span><span>${esc(v[2])}</span></li>`).join("")}</ul>`}
+};
+function show(v){view=v;$("field").style.display=v=="today"?"":"none";document.querySelector("header").style.paddingBottom=v=="today"?"":"12px";$("main").innerHTML=VIEWS[v]();field();document.querySelectorAll("nav button").forEach(b=>b.dataset.v==v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
+$("nav").onclick=e=>{const b=e.target.closest("[data-v]");if(b){show(b.dataset.v);scrollTo(0,0)}};
+$("main").onchange=e=>{if(e.target.id=="wc"){S.wc=e.target.value=="g"?"g":+e.target.value;save();show("words")}};
+$("main").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.a){cur+=d.a=="next"?1:-1;show("today")}
+ if(d.s)runStep(d.s);
+ if(d.gr)card(+d.gr,()=>quiz([+d.gr],10,end),"Drill these forms");
+ if(d.wg)groups(DAYS.map((_,i)=>i),10,end);
+ if(d.w)flash(VOC.filter(v=>v[0]==d.w),20,end);
+ if(d.p){const t=+$("tp").value,l=t<0?DAYS.map((_,i)=>i):[t];({m:()=>match(l),f:()=>quiz(l,10,end),g:()=>groups(l,10,end),b:()=>build(l,t<0?10:9,end),s:()=>speak(l,t<0?6:3,0,end),r:()=>speak(l,0,t<0?3:1,end)})[d.p]()}
+};
+
+// ---- session shell ----
+let open=false,hist=false;
+function start(){if(!open){open=true;$("ses").hidden=false;$("nav").inert=$("main").inert=true;document.body.style.overflow="hidden";try{history.pushState({s:1},"");hist=true}catch(e){hist=false}}}
+function shut(){if(!open)return;open=false;$("ses").hidden=true;$("nav").inert=$("main").inert=false;document.body.style.overflow="";show(view)}
+const close=()=>{if(hist){hist=false;history.back()}shut()};
+addEventListener("popstate",()=>{hist=false;shut()});
+$("x").onclick=close;
+const prog=(a,b)=>$("pb").style.width=100*a/b+"%";
+function scr(html,btns){$("st").innerHTML=html;$("stage").scrollTop=0;foot(btns)}
+function foot(btns=[]){$("foot").innerHTML="";btns.forEach(([t,f,c])=>{const b=document.createElement("button");b.textContent=t;b.className=c||"";b.onclick=f;$("foot").append(b)})}
+function end(score,total){start();prog(1,1);scr(`<div class="flash" style="background:none"><h2>${total?`${score} of ${total}`:"Done"}</h2><p class="mid">${total&&score<total*.7?"Worth one more round while it is fresh.":"καλῶς ἐποίησας!"}</p></div>`,[["Finish",close,"go"]])}
+function runStep(k){const day=cur,d=DAYS[day],fin=(sc,t)=>{(S.done[day]=S.done[day]||{})[k]=1;save();const nx=STEPS.find(s=>!S.done[day][s[0]]);start();prog(1,1);
+  scr(`<div class="flash" style="background:none"><h2>${nx?STEPS.find(s=>s[0]==k)[1]+" done":"Day "+(day+1)+" done"}</h2>${t?`<p class="mid">${sc} of ${t} right</p>`:""}<p class="mid">${nx?"Your wheat grew a little.":"καλῶς ἐποίησας! This stalk is ripe."}</p></div>`,nx?[["Stop here",close],["Next: "+nx[1],()=>runStep(nx[0]),"go"]]:[["Finish",close,"go"]])};
+ ({w:()=>flash(VOC.filter(v=>v[0]?v[0]<=Math.max(...d.ch):day>=2),14,(a,b)=>groups([day],6,(c,e)=>fin(a+c,b+e)),d.ch),
+  g:()=>card(day,()=>quiz([day],10,fin),"Now drill the forms"),
+  r:()=>reading(day,fin),
+  b:()=>build([day],9,fin),
+  s:()=>speak([day],3,1,fin)})[k]()}
+
+// ---- grammar card, tables tap to hear ----
+const table=t=>`<h3>${mix(t.t)}</h3><div class="scroll"><table class="tb"><tr><th></th>${t.c.map(c=>`<th>${mix(c)}</th>`).join("")}</tr>${t.r.map(r=>`<tr><th>${mix(r[0])}</th>${r.slice(1).map(x=>`<td class="g" lang="grc">${esc(x)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+function card(i,next,label){const d=DAYS[i];start();prog(0,1);
+ scr(`<h2>${mix(d.t)}</h2><ul class="rule">${d.rule.map(r=>`<li>${mix(r)}</li>`).join("")}</ul>${d.tb.map(k=>table(TB[k])).join("")}<p class="dim">Read each column aloud. Full lesson in <a href="${BIB}" target="_blank" rel="noopener">Biblos</a>, Grammar tab: ${esc(d.gram)}.</p>`,[[label,next,"go"]])}
+function reading(i,fin){const d=DAYS[i];start();prog(0,1);
+ scr(`<h2>${esc(d.read)}</h2><ol class="mid" style="padding-left:24px"><li>Open Biblos and go to ${G("Βίβλος Stories")}, ${esc(d.u)}.</li><li>Open ${esc(d.read)}, Story tab.</li><li>Read aloud for 8 minutes. Tap a word only when you are stuck.</li>${i==15?"<li>Chapter 12 has no grammar or word list yet, so just meet the story.</li>":`<li>If time is left, look at the Grammar tab: ${esc(d.gram)}.</li>`}</ol><p>Look out for: <b>${mix(d.k)}</b></p><p><a class="mid" href="${BIB}" target="_blank" rel="noopener">Open Biblos</a></p>`,[["I have read it",()=>fin(),"go"]])}
+
+// ---- flashcards: five boxes, seen again after 0, 1, 2, 4, 8 days ----
+const GAP=[0,1,2,4,8,16];
+function flash(pool,n,done,first){const T=dayNo(),b=v=>S.box[v[1]];
+ const due=shuf(pool.filter(v=>b(v)&&b(v)[1]<=T)).sort((a,c)=>b(a)[0]-b(c)[0]),fresh=pool.filter(v=>!b(v)),pri=first?fresh.filter(v=>first.includes(v[0])):fresh,rest=first?fresh.filter(v=>!first.includes(v[0])):[];
+ let q=[...due.slice(0,n>>1),...shuf(pri),...shuf(rest),...due.slice(n>>1)].slice(0,n);
+ if(q.length<n)q.push(...shuf(pool.filter(v=>!q.includes(v))).slice(0,n-q.length));
+ const total=q.length;let ok=0,seen=new Set;start();
+ const go=()=>{if(!q.length)return done(ok,total);const v=q[0],rev=(S.box[v[1]]||[0])[0]>=2;prog(total-uniq(q).length,total);
+  scr(`<p class="ask">${rev?"Say it in Greek":"What does it mean?"}</p><button class="flash" id="fl">${rev?`<span class="big">${esc(v[2])}</span>`:`<span class="big g" lang="grc">${esc(v[1])}</span>`}<span class="dim">Tap to turn</span></button>`,[["Show answer",()=>flip(),"go"]]);
+  const flip=()=>{$("st").innerHTML=`<p class="ask">${v[0]?"Chapter "+v[0]:"Class notes"}</p><button class="flash"><span class="big g" lang="grc">${esc(v[1])}</span><span class="mid">${esc(v[2])}</span></button>`;
+   foot([["Not yet",()=>rate(0)],["I knew it",()=>rate(1),"go"]])};
+  const rate=k=>{q.shift();const o=(b(v)||[0])[0];if(!seen.has(v)){seen.add(v);if(k){ok++;const nb=Math.min(5,o+1);S.box[v[1]]=[nb,T+GAP[nb]]}else S.box[v[1]]=[0,T];save()}if(!k)q.splice(Math.min(4,q.length),0,v);go()};
+  $("fl").onclick=flip};go()}
+
+// ---- quick forms ----
+function question(ks){const t=TB[ks[Math.random()*ks.length|0]],all=t.r.flatMap(r=>r.slice(1)),ri=Math.random()*t.r.length|0,ci=1+(Math.random()*t.c.length|0),r=t.r[ri],a=r[ci];
+ if(all.filter(x=>x==a).length==1&&t.r.length*t.c.length>5&&Math.random()<.35){const lab=(i,j)=>t.r[i][0]+(t.c.length>1?" · "+t.c[j-1]:""),cells=[];t.r.forEach((x,i)=>x.forEach((y,j)=>{if(j&&y!=a)cells.push(lab(i,j))}));
+  return{key:a+"?",ask:"Which form is this?",q:a,a:lab(ri,ci),o:shuf([lab(ri,ci),...shuf(uniq(cells)).slice(0,3)])}}
+ const near=shuf(uniq([...r.slice(1),...t.r.map(x=>x[ci])]).filter(x=>x!=a)),far=shuf(uniq(all).filter(x=>x!=a&&!near.includes(x)));
+ return{key:a,ask:t.t,q:r[0]+(t.c.length>1||!/…$/.test(t.c[ci-1])?" · "+t.c[ci-1]:" · "+t.c[ci-1]),a,o:shuf([a,...[...near,...far].slice(0,3)])}}
+function quiz(days,n,done){let i=0,ok=0,keys=new Set;const ks=uniq(days.flatMap(d=>DAYS[d].tb));start();
+ const go=()=>{if(i==n)return done(ok,n);prog(i,n);let q,t=0;do q=question(ks);while((keys.has(q.key)||q.o.length<3)&&++t<40);keys.add(q.key);
+  scr(`<p class="ask">${mix(q.ask)}</p><div class="${isG(q.q)&&!/[a-z]/.test(q.q)?"big":"mid"}">${mix(q.q)}</div><div class="opts">${q.o.map((o,j)=>`<button data-o="${j}">${mix(o)}</button>`).join("")}</div>`);
+  $("st").querySelector(".opts").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const right=q.o[b.dataset.o]==q.a;if(right)ok++;
+   $("st").querySelectorAll(".opts button").forEach(x=>{x.disabled=true;if(q.o[x.dataset.o]==q.a)x.classList.add("ok")});if(!right)b.classList.add("no");i++;foot([[right?"Next":"Got it, next",go,"go"]])}};go()}
+
+// ---- word groups: similar, opposite, one family, odd one out ----
+const kin=x=>new Set(GROUPS.filter(g=>g.w.some(w=>w[0]==x)).flatMap(g=>g.w.map(w=>w[0])));
+const kin2=x=>{const s=new Set(kin(x));[...s].forEach(y=>kin(y).forEach(z=>s.add(z)));return s};
+const kind=x=>/^(ὁ|ἡ|τὸ) /.test(x)?"n":/(ω|ῶ|μαι|μι|οἶδα)$/.test(x)?"v":/(ός|ος|ας|ύς|ων)$/.test(x)?"a":"p";
+function gq(g){const W=g.w.map(w=>w[0]);
+ if(g.t=="k"){const no=new Set(W.flatMap(x=>[...kin(x)])),out=shuf(GROUPS.filter(x=>x.t=="k"&&x!=g).flatMap(x=>x.w)).find(w=>!no.has(w[0]));
+  return{ask:"Which one does not belong?",q:"",a:out[0],o:shuf([out[0],...shuf(W).slice(0,3)]),x:out}}
+ const S2=g.s.length>1?shuf(g.s):null,p=shuf(W),q=S2?shuf(S2[0])[0][0]:p[0],a=S2?shuf(S2[1])[0][0]:p[1],no=new Set([...kin2(q),...kin2(a)]);
+ const near=shuf(GROUPS.flatMap(x=>x.w.map(w=>w[0]))).sort((x,y)=>(kind(y)==kind(a))-(kind(x)==kind(a)));
+ return{ask:{s:"Which word is similar?",o:"Which word is the opposite?",f:"Which word is from the same family?"}[g.t],q,a,o:shuf([a,...uniq(near.filter(w=>!no.has(w))).slice(0,3)])}}
+function groups(days,n,done){let L=shuf(GROUPS.filter(g=>days.includes(g.d)));if(L.length<n)L.push(...shuf(GROUPS.filter(g=>!L.includes(g)&&g.d<=Math.max(...days))),...shuf(GROUPS.filter(g=>!L.includes(g)&&g.d>Math.max(...days))));L=uniq(L).slice(0,n);let i=0,ok=0;start();
+ const go=()=>{if(i==n)return done(ok,n);prog(i,n);const g=L[i],q=gq(g);
+  scr(`<p class="ask">${q.ask}</p>${q.q?`<div class="big">${G(q.q)}</div>`:""}<div class="opts">${q.o.map((o,j)=>`<button data-o="${j}">${G(o)}</button>`).join("")}</div><div id="ms"></div>`);
+  $("st").querySelector(".opts").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const right=q.o[b.dataset.o]==q.a;if(right)ok++;
+   $("st").querySelectorAll(".opts button").forEach(x=>{x.disabled=true;if(q.o[x.dataset.o]==q.a)x.classList.add("ok")});if(!right)b.classList.add("no");i++;
+   $("ms").innerHTML=`<div class="msg" style="background:var(--card)">${groupHTML(g)}${q.x?`<p>Odd one out: ${G(q.x[0])} ${esc(q.x[1])}</p>`:""}</div>`;$("ms").scrollIntoView({block:"nearest"});foot([[right?"Next":"Got it, next",go,"go"]])}};go()}
+
+// ---- build sentences: any order of the right pieces counts ----
+const parse=l=>{const m=l.match(/^(.*?) = (.*?) # (.*)$/);return{p:m[1],a:m[2].split("|"),d:m[3].split("|")}};
+function build(days,n,done){const L=shuf(days.flatMap(d=>DAYS[d].b)).slice(0,n).map(parse);let i=0,ok=0;const N=L.length;start();let redo=[];
+ const go=()=>{const s=L[i]||redo[i-N];if(!s)return done(ok,N);prog(i,N+redo.length);const T=shuf([...s.a,...s.d]),pick=[],tr=s.p[0]=="@",[cmd,src]=tr?s.p.slice(1).split(": "):["Say it in Greek",s.p];
+  scr(`<p class="ask">${i>=N?"Try again. ":""}${cmd}</p><div class="mid">${mix(src)}</div><div class="line" id="ln" aria-live="polite"></div><div class="tiles" id="tl"></div><div id="ms"></div>`);
+  const draw=()=>{$("ln").innerHTML=pick.map(k=>`<button class="g" lang="grc" data-k="${k}">${esc(T[k])}</button>`).join("");$("tl").innerHTML=T.map((t,k)=>`<button class="g" lang="grc" data-k="${k}" ${pick.includes(k)?"disabled":""}>${esc(t)}</button>`).join("");foot([["Check",check,pick.length?"go":""]])};
+  const check=()=>{if(!pick.length)return;const got=pick.map(k=>T[k]),same=got.join()==s.a.join(),right=same||[...got].sort().join()==[...s.a].sort().join(),full=s.a.join(" ");
+   if(right&&i<N)ok++;if(!right&&i<N)redo.push(s);
+   $("ln").onclick=$("tl").onclick=null;$("tl").hidden=true;$("ln").querySelectorAll("button").forEach(b=>b.classList.add(s.a.includes(b.textContent)?"ok":"no"));
+   $("ms").innerHTML=`<div class="msg ${right?"ok":"no"}"><p><b>${same?"καλῶς!":right?"Right pieces. A more usual order:":"Not quite. It should be:"}</b></p><p class="mid g" lang="grc">${esc(full)}</p><p>Say it aloud before you go on.</p></div>`;i++;foot([["Next",go,"go"]])};
+  $("tl").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled){pick.push(+b.dataset.k);draw()}};
+  $("ln").onclick=e=>{const b=e.target.closest("button");if(b){pick.splice(pick.indexOf(+b.dataset.k),1);draw()}};draw()};go()}
+
+// ---- match pairs ----
+function match(days){const ch=uniq(days.flatMap(d=>DAYS[d].ch)),pool=shuf(VOC.filter(v=>ch.includes(v[0])));let round=0,miss=0;start();
+ const go=()=>{if(round==4)return end(24-Math.min(24,miss),24);prog(round,4);const P=[],E=new Set;while(P.length<6&&pool.length){const v=pool.pop();if(!E.has(v[2])){E.add(v[2]);P.push(v)}}
+  const A=shuf(P.map((v,i)=>[i,v[1].split(",")[0]])),B=shuf(P.map((v,i)=>[i,v[2]]));let sel=null,left=P.length;
+  scr(`<p class="ask">Match each word with its meaning, round ${round+1} of 4</p><div class="pairs">${A.map((a,k)=>`<button data-i="${a[0]}" data-c="0">${G(a[1])}</button><button data-i="${B[k][0]}" data-c="1">${esc(B[k][1])}</button>`).join("")}</div>`);
+  $("st").querySelector(".pairs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+   if(!sel||sel.dataset.c==b.dataset.c){sel?.classList.remove("sel");sel=sel==b?null:b;sel?.classList.add("sel");return}
+   const a=sel;sel=null;a.classList.remove("sel");if(a.dataset.i==b.dataset.i){a.classList.add("gone");b.classList.add("gone");if(!--left){round++;setTimeout(()=>open&&go(),250)}}
+   else{miss++;a.classList.add("no");b.classList.add("no");setTimeout(()=>{a.classList.remove("no");b.classList.remove("no")},450)}}};go()}
+
+// ---- speak: you judge yourself against a model answer ----
+function speak(days,nq,nr,done){const Q=[...shuf(days.flatMap(d=>DAYS[d].s)).slice(0,nq).map(s=>({q:s[0],e:s[1],m:s[2]})),...shuf(days.map(d=>DAYS[d])).slice(0,nr).map(d=>({r:1,q:d.r[0],m:d.r[1],e:d.read.replace(" (skim)","")}))];let i=0,ok=0;start();
+ const go=()=>{const s=Q[i];if(!s)return done(ok,Q.length);prog(i,Q.length);
+  scr(`<p class="ask">${s.r?"Retell the story aloud with these words: "+esc(s.e):"Answer aloud in Greek"}</p><div class="${s.r?"mid":"big"}">${G(s.q)}</div><div id="ms"></div>`,[...(s.r?[]:[["Show English",()=>{$("ms").innerHTML=`<p class="mid">${esc(s.e)}</p>`}]]),["Show a model",model,"go"]]);
+  function model(){$("ms").innerHTML=`<div class="msg" style="background:var(--card)">${s.r?"":`<p>${esc(s.e)}</p>`}<p class="mid g" lang="grc">${esc(s.m)}</p></div><p class="dim">Yours may differ and still be right. Say the model once before you go on.</p>`;const nx=k=>()=>{ok+=k;i++;go()};foot([["I struggled",nx(0)],["I said it",nx(1),"go"]])}};go()}
+
+// ---- install and offline ----
+let ip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("inst").hidden=false});
+$("inst").onclick=()=>{ip?.prompt();ip=null;$("inst").hidden=true};
+if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+show("today");
+}
+</script>
+</body>
+</html>

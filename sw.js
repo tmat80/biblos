@@ -1,5 +1,5 @@
 // Keeps the app working offline. Fetches a fresh copy first when online.
-const C="greek-harvest-4";
+const C="greek-harvest-5";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","manifest.webmanifest","icon-192.png","icon-512.png"])))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{

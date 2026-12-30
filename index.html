@@ -670,12 +670,12 @@ const uniq=a=>[...new Set(a)];
 let S={box:{},done:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem("greek-harvest")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("greek-harvest",JSON.stringify(S))}catch(e){}};
+// whole days since a fixed point: used only to space out flashcards, never to choose the lesson
 const dayNo=()=>{const n=new Date;return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,11,26))/864e5)};
-const dateOf=i=>new Date(2026,11,26+i).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const STEPS=[["w","Words","14 flashcards, then 6 word groups","6 min"],["g","Grammar","Read the rule, then 10 quick forms","5 min"],["r","Read in Biblos","","8 min"],["b","Build sentences","9 sentences, some said another way","7 min"],["s","Speak aloud","Answer in Greek and retell the story","4 min"]];
 const cnt=i=>Object.keys(S.done[i]||{}).length;
-let cur=Math.min(15,Math.max(0,dayNo()));
-if(cnt(cur)==5||dayNo()>15){const f=DAYS.findIndex((_,i)=>cnt(i)<5);if(f>=0)cur=f}
+// the plan runs on your progress, not the calendar: stay on the last day opened until it is done, then take the next unfinished one
+let cur=(()=>{const open=i=>i<16&&cnt(i)<5,from=Math.min(15,Math.max(0,S.cur|0)),l=DAYS.map((_,i)=>i);return open(from)?from:l.find(i=>i>from&&open(i))??l.find(open)??from})();
 
 function field(){
  let h=`<circle cx="348" cy="30" r="17" fill="#ffd95c"/><path d="M0 108Q90 84 200 98T400 90V130H0Z" fill="light-dark(#b98a35,#5d4720)"/><path d="M0 119Q120 106 230 116T400 110V130H0Z" fill="light-dark(#8a5a2b,#4a321b)"/>`;
@@ -694,13 +694,13 @@ const groupHTML=g=>`<div class="grp">${g.s.map(d=>d.map(w=>`<span><span class="g
 let view="today";
 const where=d=>`Biblos: Βίβλος Stories, ${d.u}, ${d.read}`;
 const VIEWS={
-today(){const d=DAYS[cur],D=S.done[cur]||{},nx=STEPS.find(s=>!D[s[0]]),left=-dayNo();
+today(){const d=DAYS[cur],D=S.done[cur]||{},nx=STEPS.find(s=>!D[s[0]]);S.cur=cur;save();
  const tot=DAYS.reduce((a,_,i)=>a+cnt(i),0);
- return `<div class="day"><button data-a="prev" aria-label="Previous day" ${cur?"":"disabled"}>‹</button><div><span>Day ${cur+1} of 16, ${dateOf(cur)}${cur==dayNo()?" (today)":""}</span><h2>${mix(d.t)}</h2></div><button data-a="next" aria-label="Next day" ${cur<15?"":"disabled"}>›</button></div>
- ${nx?`<button class="go" data-s="${nx[0]}">${Object.keys(D).length?"Continue":"Start"}: ${nx[1].toLowerCase().replace("biblos","Biblos")}</button>`:`<div class="msg ok"><b>This stalk is ripe.</b> ${cur<15?"The next day is ready when you are.":"You have finished the plan."}</div>`}
+ return `<div class="day"><button data-a="prev" aria-label="Previous day" ${cur?"":"disabled"}>‹</button><div><span>Day ${cur+1} of 16</span><h2>${mix(d.t)}</h2></div><button data-a="next" aria-label="Next day" ${cur<15?"":"disabled"}>›</button></div>
+ ${nx?`<button class="go" data-s="${nx[0]}">${Object.keys(D).length?"Continue":"Start"}: ${nx[1].toLowerCase().replace("biblos","Biblos")}</button>`:`<div class="msg ok"><b>This stalk is ripe.</b> ${cur<15?"The next day is ready when you are.":"You have reached the end of the plan."}</div>${cur<15?`<button class="go" data-a="next" style="margin-top:10px">Go to Day ${cur+2}</button>`:""}`}
  ${(w=>w?`<button class="tip" data-ck="${w}"><b>Tutor: ${mix(SK[w].t).toLowerCase()}</b>${esc(evidence(w))} Take 3 minutes on it.</button>`:"")(weak()[0])}
  <div class="steps">${STEPS.map(s=>`<button class="step ${D[s[0]]?"done":""}" data-s="${s[0]}"><span class="tick">${D[s[0]]?"✓":""}</span><span><b>${s[1]}</b><span class="dim">${s[0]=="r"?esc(d.read):s[2]}</span></span><i>${s[3]}</i></button>`).join("")}</div>
- <p class="dim">${tot} of 80 steps done. Missed a day? Tap any stalk to go back to it.</p>`},
+ <p class="dim">${tot} of 80 steps done. Go at your own pace. Tap any stalk to open that day.</p>`},
 tutor(){const w=weak(),n=Object.values(S.k).reduce((a,x)=>a+x.length,0),ks=Object.keys(SK);
  return `<h2>Tutor</h2>${n<8?`<p>The tutor learns from your mistakes. Take the check-up, or just do your daily session, and it will show what to work on.</p>`:""}
  ${w.length?`<h3>Work on these first</h3>${w.slice(0,3).map(k=>`<button class="tip" data-ck="${k}"><b>${mix(SK[k].t)}</b>${esc(evidence(k))}</button>`).join("")}`:n<8?"":`<p>Nothing is shaky right now.</p>`}
